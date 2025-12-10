@@ -1,11 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { IconButton } from "@/components/ui/icon-button";
-import { FAB } from "@/components/ui/fab";
-import { SegmentedButton } from "@/components/ui/segmented-button";
+import { Button, Icon, IconButton, FAB, SegmentedButton } from "@/components/ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Home() {
   const [view, setView] = useState("list");
@@ -13,6 +10,12 @@ export default function Home() {
 
   return (
     <div className="p-6 rounded-s m-6 flex flex-col gap-8">
+      {/* Theme Controls */}
+      <div className="flex justify-between items-center">
+        <h1 className="text-display-small font-bold">Material Design 3 Components</h1>
+        <ThemeToggle />
+      </div>
+
       <div>
         <h2 className="text-xl mb-4 font-bold">M3 Buttons</h2>
         <div className="flex flex-wrap gap-4 items-center">

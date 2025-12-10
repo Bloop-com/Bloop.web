@@ -1,9 +1,39 @@
 @import "tailwindcss";
-
-@config "../../tailwind.config.ts";
 @import "../styles/tokens.css";
 
+@config "../../tailwind.config.ts";
+
 @custom-variant dark (&:is(.dark *));
+
+/**
+ * Smooth Theme Transitions
+ * 
+ * Provides smooth color transitions when theme changes
+ * Uses Material Design motion tokens for optimal timing
+ */
+* {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke;
+  transition-duration: var(--md-sys-motion-duration-medium2);
+  transition-timing-function: var(--md-sys-motion-easing-standard);
+}
+
+/**
+ * Accessibility: Respect Reduced Motion Preference
+ * 
+ * Users with vestibular disorders or motion sensitivity
+ * can disable animations via OS settings
+ */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 body {
   margin: 0;
@@ -12,9 +42,11 @@ body {
   background-color: var(--md-sys-color-background);
   color: var(--md-sys-color-on-background);
 
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif;
+  /* Use optimized font variable from layout.tsx */
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .surface {

@@ -35,6 +35,7 @@ interface SegmentedButtonContextValue {
     value: string | string[];
     type: "single" | "multiple";
     onValueChange: (value: string | string[]) => void;
+    density: "normal" | "compact";
 }
 
 const SegmentedButtonContext = React.createContext<SegmentedButtonContextValue | null>(null);
@@ -46,19 +47,24 @@ interface SegmentedButtonProps {
     type?: "single" | "multiple";
     /** Callback when selection changes */
     onValueChange: (value: string | string[]) => void;
+    /** Density - compact for tighter spacing */
+    density?: "normal" | "compact";
     /** Button items */
     children: React.ReactNode;
     /** Additional className */
     className?: string;
 }
 
-function SegmentedButtonRoot({ value, type = "single", onValueChange, children, className }: SegmentedButtonProps) {
+function SegmentedButtonRoot({ value, type = "single", density = "normal", onValueChange, children, className }: SegmentedButtonProps) {
+    const heightClass = density === "compact" ? "h-8" : "h-10";
+
     return (
-        <SegmentedButtonContext.Provider value={{ value, type, onValueChange }}>
+        <SegmentedButtonContext.Provider value={{ value, type, onValueChange, density }}>
             <div
                 role="group"
                 className={cn(
-                    "inline-flex h-10 bg-transparent",
+                    "inline-flex bg-transparent",
+                    heightClass,
                     className
                 )}
             >
@@ -82,7 +88,7 @@ function SegmentedButtonItem({ value, children, className, ...props }: Segmented
         throw new Error('SegmentedButton.Item must be used within SegmentedButton');
     }
 
-    const { value: selectedValue, type, onValueChange } = context;
+    const { value: selectedValue, type, onValueChange, density } = context;
 
     const isSelected = type === "single"
         ? selectedValue === value
@@ -109,14 +115,21 @@ function SegmentedButtonItem({ value, children, className, ...props }: Segmented
     const hasText = childrenArray.some(
         child => typeof child === 'string' || (React.isValidElement(child) && typeof child.type === 'string')
     );
-    const padding = hasIcon && hasText ? "px-4" : "px-3"; // 16dp for icon+text, 12dp for icon-only
+
+    // Adjust padding based on density and content
+    const padding = density === "compact"
+        ? (hasIcon && hasText ? "px-3" : "px-2")
+        : (hasIcon && hasText ? "px-4" : "px-3");
+
+    const heightClass = density === "compact" ? "h-8" : "h-10";
+    const textSizeClass = density === "compact" ? "text-label-small" : "text-label-large";
 
     const base = `
         relative inline-flex items-center justify-center
-        ${padding} gap-2 h-10
+        ${padding} gap-2 ${heightClass}
         border border-outline
         bg-transparent
-        font-medium text-label-large
+        font-medium ${textSizeClass}
         transition-all duration-short2 ease-emphasized
         focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:z-10
         disabled:opacity-38 disabled:pointer-events-none

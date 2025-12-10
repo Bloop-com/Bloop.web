@@ -15,6 +15,8 @@ import { rippleEffect } from "./ripple";
  * ```tsx
  * <Button variant="filled">Save Changes</Button>
  * <Button variant="outlined"><Icon name="add" /> Create New</Button>
+ * <Button loading>Processing...</Button>
+ * <Button fullWidth>Full Width Button</Button>
  * ```
  * 
  * @see https://m3.material.io/components/buttons
@@ -25,12 +27,16 @@ export interface ButtonProps
     variant?: keyof typeof buttonColorVariants;
     /** Disabled state - reduces opacity and prevents interaction */
     disabled?: boolean;
+    /** Loading state - shows spinner and prevents interaction */
+    loading?: boolean;
+    /** Full width - button takes full width of container */
+    fullWidth?: boolean;
     /** @deprecated Use variant="elevated" instead */
     elevated?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-    ({ className, variant = "filled", disabled, ...props }, ref) => {
+    ({ className, variant = "filled", disabled, loading, fullWidth, children, ...props }, ref) => {
 
         // Material 3 shape + standard height
         const base = `
@@ -46,12 +52,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       forced-colors:border forced-colors:border-[ButtonText]  /* High contrast mode support */
     `;
 
+        const widthClass = fullWidth ? "w-full" : "";
+        const loadingClass = loading ? "cursor-wait" : "";
+
         return (
             <button
                 ref={ref}
-                disabled={disabled}
+                disabled={disabled || loading}
                 className={cn(
                     base,
+                    widthClass,
+                    loadingClass,
                     stateLayer,
                     rippleEffect,
                     buttonColorVariants[variant],
@@ -59,7 +70,18 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                     className
                 )}
                 {...props}
-            />
+            >
+                {loading && (
+                    <span
+                        className="material-symbols-rounded animate-spin"
+                        aria-hidden="true"
+                        style={{ fontSize: "18px" }}
+                    >
+                        progress_activity
+                    </span>
+                )}
+                {children}
+            </button>
         );
     }
 );
