@@ -1,168 +1,102 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Icon, IconButton, FAB, SegmentedButton } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Home() {
-  const [view, setView] = useState("list");
-  const [filters, setFilters] = useState<string[]>(["new"]);
-
   return (
-    <div className="p-6 rounded-s m-6 flex flex-col gap-8">
+    <div className="min-h-screen p-6 flex flex-col gap-8">
       {/* Theme Controls */}
       <div className="flex justify-between items-center">
-        <h1 className="text-display-small font-bold">Material Design 3 Components</h1>
+        <h1 className="text-display-small font-bold">
+          Material Design 3 - Bloop.web
+        </h1>
         <ThemeToggle />
       </div>
 
-      <div>
-        <h2 className="text-xl mb-4 font-bold">M3 Buttons</h2>
-        <div className="flex flex-wrap gap-4 items-center">
-          <Button variant="filled">Filled</Button>
-          <Button variant="elevated">Elevated</Button>
-          <Button variant="tonal">Tonal</Button>
-          <Button variant="outlined">Outlined</Button>
-          <Button variant="text">Text</Button>
-          <Button variant="filled" disabled>Disabled</Button>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-4 items-center">
-          <Button variant="filled"><Icon name="add" /> Icon</Button>
-          <Button variant="text">Icon End <Icon name="arrow_forward" /></Button>
-        </div>
-      </div>
+      {/* Welcome Message */}
+      <div className="flex flex-col gap-4 max-w-2xl">
+        <h2 className="text-headline-large">Ready for Clean Start 🎨</h2>
+        <p className="text-body-large text-on-surface-variant">
+          Theme system is fully integrated and ready. All UI components have been
+          cleared for a fresh, professional restart.
+        </p>
 
-      <div>
-        <h2 className="text-xl mb-4 font-bold">M3 Expressive Icon Buttons</h2>
-        <div className="flex flex-col gap-6">
-          {/* Sizes */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Sizes:</span>
-            <IconButton variant="filled" size="xs" aria-label="Home (Extra Small)"><Icon name="home" /></IconButton>
-            <IconButton variant="filled" size="s" aria-label="Home (Small)"><Icon name="home" /></IconButton>
-            <IconButton variant="filled" size="m" aria-label="Home (Medium)"><Icon name="home" /></IconButton>
-            <IconButton variant="filled" size="l" aria-label="Home (Large)"><Icon name="home" /></IconButton>
-            <IconButton variant="filled" size="xl" aria-label="Home (Extra Large)"><Icon name="home" /></IconButton>
-          </div>
-
-          {/* Shapes */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Shapes:</span>
-            <IconButton variant="tonal" size="m" shape="round" aria-label="Circle shape (Round)"><Icon name="circle" /></IconButton>
-            <IconButton variant="tonal" size="m" shape="square" aria-label="Square shape"><Icon name="square" /></IconButton>
-          </div>
-
-          {/* Widths */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Widths:</span>
-            <IconButton variant="outlined" size="m" buttonWidth="narrow" aria-label="Collapse (Narrow)"><Icon name="expand_less" /></IconButton>
-            <IconButton variant="outlined" size="m" buttonWidth="standard" aria-label="Collapse (Standard)"><Icon name="expand_less" /></IconButton>
-            <IconButton variant="outlined" size="m" buttonWidth="wide" aria-label="Expand (Wide)"><Icon name="expand_more" /></IconButton>
-          </div>
-
-          {/* Toggle */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Toggle:</span>
-            <IconButton variant="standard" size="m" selected={true} aria-label="Favorite (Selected)"><Icon name="check_circle" fill={1} /></IconButton>
-            <IconButton variant="standard" size="m" selected={false} aria-label="Favorite (Not Selected)"><Icon name="check_circle" /></IconButton>
-            <IconButton variant="outlined" size="m" shape="square" selected={true} aria-label="Mark as done (Checked)"><Icon name="check_box" /></IconButton>
-            <IconButton variant="outlined" size="m" shape="square" selected={false} aria-label="Mark as done (Unchecked)"><Icon name="check_box_outline_blank" /></IconButton>
+        {/* Theme Colors Preview */}
+        <div className="mt-8">
+          <h3 className="text-title-medium mb-4">M3 Color Tokens</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <ColorSwatch name="Primary" bg="bg-primary" text="text-on-primary" />
+            <ColorSwatch name="Secondary" bg="bg-secondary" text="text-on-secondary" />
+            <ColorSwatch name="Tertiary" bg="bg-tertiary" text="text-on-tertiary" />
+            <ColorSwatch name="Error" bg="bg-error" text="text-on-error" />
+            <ColorSwatch name="Surface" bg="bg-surface" text="text-on-surface" />
+            <ColorSwatch name="Surface Container" bg="bg-surface-container" text="text-on-surface" />
+            <ColorSwatch name="Primary Container" bg="bg-primary-container" text="text-on-primary-container" />
+            <ColorSwatch name="Secondary Container" bg="bg-secondary-container" text="text-on-secondary-container" />
           </div>
         </div>
-      </div>
 
-      <div>
-        <h2 className="text-xl mb-4 font-bold">FAB (Floating Action Button)</h2>
-        <div className="flex flex-col gap-6">
-          {/* Sizes */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Sizes:</span>
-            <FAB size="small" aria-label="Add (Small)"><Icon name="add" /></FAB>
-            <FAB size="medium" aria-label="Add (Medium)"><Icon name="add" /></FAB>
-            <FAB size="large" aria-label="Add (Large)"><Icon name="add" /></FAB>
+        {/* Elevation Preview */}
+        <div className="mt-8">
+          <h3 className="text-title-medium mb-4">M3 Elevation System</h3>
+          <div className="flex flex-wrap gap-6">
+            <ElevationBox level="0" />
+            <ElevationBox level="1" />
+            <ElevationBox level="2" />
+            <ElevationBox level="3" />
+            <ElevationBox level="4" />
+            <ElevationBox level="5" />
           </div>
+        </div>
 
-          {/* Extended */}
-          <div className="flex items-center gap-4 flex-wrap">
-            <span className="w-24 font-medium">Extended:</span>
-            <FAB variant="extended" size="small" aria-label="Create new (Small)">
-              <Icon name="add" />
-              Create
-            </FAB>
-            <FAB variant="extended" size="medium" aria-label="Create new (Medium)">
-              <Icon name="add" />
-              Create New
-            </FAB>
-            <FAB variant="extended" size="large" aria-label="Create new (Large)">
-              <Icon name="add" />
-              Create New Item
-            </FAB>
-          </div>
-
-          {/* Colors */}
-          <div className="flex items-center gap-4 flex-wrap">
-            <span className="w-24 font-medium">Colors:</span>
-            <FAB color="primary" aria-label="Primary"><Icon name="edit" /></FAB>
-            <FAB color="secondary" aria-label="Secondary"><Icon name="edit" /></FAB>
-            <FAB color="tertiary" aria-label="Tertiary"><Icon name="edit" /></FAB>
-            <FAB color="surface" aria-label="Surface"><Icon name="edit" /></FAB>
-          </div>
-
-          {/* Lowered */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Elevation:</span>
-            <FAB aria-label="Normal elevation"><Icon name="add" /></FAB>
-            <FAB lowered aria-label="Lowered elevation"><Icon name="add" /></FAB>
+        {/* Typography Preview */}
+        <div className="mt-8">
+          <h3 className="text-title-medium mb-4">M3 Typography Scale</h3>
+          <div className="flex flex-col gap-2">
+            <p className="text-display-large">Display Large</p>
+            <p className="text-display-medium">Display Medium</p>
+            <p className="text-display-small">Display Small</p>
+            <p className="text-headline-large">Headline Large</p>
+            <p className="text-headline-medium">Headline Medium</p>
+            <p className="text-headline-small">Headline Small</p>
+            <p className="text-title-large">Title Large</p>
+            <p className="text-title-medium">Title Medium</p>
+            <p className="text-title-small">Title Small</p>
+            <p className="text-body-large">Body Large</p>
+            <p className="text-body-medium">Body Medium</p>
+            <p className="text-body-small">Body Small</p>
+            <p className="text-label-large">Label Large</p>
+            <p className="text-label-medium">Label Medium</p>
+            <p className="text-label-small">Label Small</p>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div>
-        <h2 className="text-xl mb-4 font-bold">Segmented Button</h2>
-        <div className="flex flex-col gap-6">
-          {/* Single select */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Single:</span>
-            <SegmentedButton value={view} onValueChange={(v) => setView(v as string)}>
-              <SegmentedButton.Item value="list" aria-label="List view">
-                <Icon name="view_list" />
-              </SegmentedButton.Item>
-              <SegmentedButton.Item value="grid" aria-label="Grid view">
-                <Icon name="grid_view" />
-              </SegmentedButton.Item>
-              <SegmentedButton.Item value="module" aria-label="Module view">
-                <Icon name="view_module" />
-              </SegmentedButton.Item>
-            </SegmentedButton>
-          </div>
+// Helper components for theme preview
+function ColorSwatch({ name, bg, text }: { name: string; bg: string; text: string }) {
+  return (
+    <div className={`${bg} ${text} p-4 rounded-lg`}>
+      <p className="text-label-small font-medium">{name}</p>
+    </div>
+  );
+}
 
-          {/* Multi select */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Multiple:</span>
-            <SegmentedButton type="multiple" value={filters} onValueChange={(v) => setFilters(v as string[])}>
-              <SegmentedButton.Item value="new">New</SegmentedButton.Item>
-              <SegmentedButton.Item value="sale">Sale</SegmentedButton.Item>
-              <SegmentedButton.Item value="featured">Featured</SegmentedButton.Item>
-            </SegmentedButton>
-          </div>
+function ElevationBox({ level }: { level: string }) {
+  const shadows: Record<string, string> = {
+    "0": "shadow-none",
+    "1": "shadow-e1",
+    "2": "shadow-e2",
+    "3": "shadow-e3",
+    "4": "shadow-e4",
+    "5": "shadow-e5",
+  };
 
-          {/* With icons and labels */}
-          <div className="flex items-center gap-4">
-            <span className="w-24 font-medium">Icon+Label:</span>
-            <SegmentedButton value={view} onValueChange={(v) => setView(v as string)}>
-              <SegmentedButton.Item value="list">
-                <Icon name="view_list" />
-                List
-              </SegmentedButton.Item>
-              <SegmentedButton.Item value="grid">
-                <Icon name="grid_view" />
-                Grid
-              </SegmentedButton.Item>
-            </SegmentedButton>
-          </div>
-        </div>
-      </div>
-
+  return (
+    <div className={`bg-surface-container p-6 rounded-lg ${shadows[level]}`}>
+      <p className="text-label-medium">Level {level}</p>
     </div>
   );
 }
