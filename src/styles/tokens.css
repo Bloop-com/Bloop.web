@@ -185,6 +185,68 @@
     --md-sys-typescale-body-small-size: 12px;
     --md-sys-typescale-body-small-tracking: 0.4px;
     --md-sys-typescale-body-small-weight: 400;
+
+    /* ========================================================================
+     * SHADCN/UI BRIDGE VARIABLES
+     * Maps shadcn-expected variable names to M3 tokens
+     * ======================================================================== */
+
+    /* Core colors */
+    --background: var(--md-sys-color-background);
+    --foreground: var(--md-sys-color-on-background);
+
+    /* Card */
+    --card: var(--md-sys-color-surface-container);
+    --card-foreground: var(--md-sys-color-on-surface);
+
+    /* Popover */
+    --popover: var(--md-sys-color-surface-container-high);
+    --popover-foreground: var(--md-sys-color-on-surface);
+
+    /* Primary */
+    --primary: var(--md-sys-color-primary);
+    --primary-foreground: var(--md-sys-color-on-primary);
+
+    /* Secondary */
+    --secondary: var(--md-sys-color-secondary-container);
+    --secondary-foreground: var(--md-sys-color-on-secondary-container);
+
+    /* Muted */
+    --muted: var(--md-sys-color-surface-variant);
+    --muted-foreground: var(--md-sys-color-on-surface-variant);
+
+    /* Accent */
+    --accent: var(--md-sys-color-tertiary-container);
+    --accent-foreground: var(--md-sys-color-on-tertiary-container);
+
+    /* Destructive */
+    --destructive: var(--md-sys-color-error);
+    --destructive-foreground: var(--md-sys-color-on-error);
+
+    /* Border, Input, Ring */
+    --border: var(--md-sys-color-outline-variant);
+    --input: var(--md-sys-color-outline);
+    --ring: var(--md-sys-color-primary);
+
+    /* Radius */
+    --radius: var(--md-sys-shape-corner-medium);
+
+    /* Sidebar */
+    --sidebar: var(--md-sys-color-surface-container-lowest);
+    --sidebar-foreground: var(--md-sys-color-on-surface);
+    --sidebar-primary: var(--md-sys-color-primary);
+    --sidebar-primary-foreground: var(--md-sys-color-on-primary);
+    --sidebar-accent: var(--md-sys-color-secondary-container);
+    --sidebar-accent-foreground: var(--md-sys-color-on-secondary-container);
+    --sidebar-border: var(--md-sys-color-outline-variant);
+    --sidebar-ring: var(--md-sys-color-primary);
+
+    /* Chart colors */
+    --chart-1: var(--md-sys-color-primary);
+    --chart-2: var(--md-sys-color-secondary);
+    --chart-3: var(--md-sys-color-tertiary);
+    --chart-4: var(--md-sys-color-primary-container);
+    --chart-5: var(--md-sys-color-secondary-container);
 }
 
 :root[data-theme="dark"] {
@@ -447,4 +509,141 @@
     --md-sys-color-surface-container: rgb(49 48 48);
     --md-sys-color-surface-container-high: rgb(60 59 59);
     --md-sys-color-surface-container-highest: rgb(72 70 71);
+}
+
+/* Sidebar width fix - force constraint for expanded state */
+.group.peer[data-state="expanded"] [data-sidebar="sidebar"] {
+    max-width: calc(var(--sidebar-width) - 16px) !important;
+    width: 100% !important;
+    overflow: hidden !important;
+}
+
+/* Collapsed state - allow icon to show fully */
+/* Match container: var(--sidebar-width-icon) + 16px = 64px total */
+.group.peer[data-state="collapsed"] [data-sidebar="sidebar"] {
+    max-width: calc(var(--sidebar-width-icon) + 16px) !important;
+    width: 100% !important;
+    overflow: visible !important;
+}
+
+/* Center menu buttons in collapsed mode */
+.group.peer[data-state="collapsed"] [data-sidebar="menu-button"] {
+    justify-content: center !important;
+}
+
+/* Center sidebar content area */
+.group.peer[data-state="collapsed"] [data-sidebar="content"],
+.group.peer[data-state="collapsed"] [data-sidebar="header"],
+.group.peer[data-state="collapsed"] [data-sidebar="footer"],
+.group.peer[data-state="collapsed"] [data-sidebar="group"],
+.group.peer[data-state="collapsed"] [data-sidebar="group-content"] {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Center all sidebar menu containers in collapsed mode */
+.group.peer[data-state="collapsed"] [data-sidebar="menu"] {
+    align-items: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* Force center alignment for menu items */
+.group.peer[data-state="collapsed"] [data-sidebar="menu-item"] {
+    width: auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    overflow: visible !important;
+}
+
+/* Menu button should be relative for badge positioning, remove gap */
+.group.peer[data-state="collapsed"] [data-sidebar="menu-button"] {
+    position: relative !important;
+    gap: 0 !important;
+    overflow: visible !important;
+}
+
+/* Hide text in menu buttons when collapsed */
+.group.peer[data-state="collapsed"] [data-sidebar="menu-button"]>span {
+    display: none !important;
+}
+
+/* Show badge in collapsed mode - position absolutely on icon */
+.group.peer[data-state="collapsed"] [data-sidebar="menu-button"] .ml-auto,
+.group.peer[data-state="collapsed"] [data-sidebar="menu-button"] [class*="bg-error"] {
+    display: flex !important;
+    position: absolute !important;
+    top: -4px !important;
+    right: -4px !important;
+    margin-left: 0 !important;
+    z-index: 10 !important;
+    min-width: 16px !important;
+    height: 16px !important;
+    font-size: 10px !important;
+    padding: 0 4px !important;
+}
+
+/* All sidebar children should have min-width: 0 for truncation */
+[data-sidebar="sidebar"] * {
+    min-width: 0;
+}
+
+/* Expanded fixed container - offset for ServerSidebar */
+.group.peer[data-state="expanded"]>div.fixed {
+    max-width: var(--sidebar-width) !important;
+    box-sizing: border-box !important;
+    left: 72px !important;
+    /* ServerSidebar width (72px) */
+}
+
+/* Collapsed fixed container - offset for ServerSidebar */
+/* Match the gap placeholder: var(--sidebar-width-icon) + spacing.4 = 48px + 16px = 64px */
+.group.peer[data-state="collapsed"]>div.fixed {
+    max-width: calc(var(--sidebar-width-icon) + 16px) !important;
+    width: calc(var(--sidebar-width-icon) + 16px) !important;
+    left: 72px !important;
+    /* ServerSidebar width (72px) */
+}
+
+/* ================================================
+   SidebarInset (Main Content) Positioning
+   ================================================
+   Ensure main content doesn't overlap with fixed sidebars
+*/
+
+/* Expanded state: AppSidebar fully open, no extra margin needed as flex handles it */
+/* But we need to ensure the inset doesn't start under the fixed positioned sidebar */
+
+/* Collapsed state: Sidebar is fixed, so inset needs margin-left */
+/* The sidebar in collapsed mode has width ~88px (48 + 40), starting at 72px */
+/* So content should NOT overlap with anything from 0 to 160px */
+.group.peer[data-state="collapsed"]+[data-sidebar="inset"],
+.group.peer[data-state="collapsed"]~[data-sidebar="inset"] {
+    margin-left: 0 !important;
+}
+
+/* ================================================
+   M3 Motion Sync - Sidebar Transition Overrides
+   ================================================
+   Syncs sidebar collapse/expand animation with content
+   using M3 EXPRESSIVE motion tokens for dramatic effect
+*/
+
+/* Sidebar transition - use M3 expressive easing */
+.group.peer[data-state]>div,
+.group.peer[data-state]>div.fixed,
+[data-sidebar="sidebar"] {
+    transition-duration: var(--md-sys-motion-duration-long1) !important;
+    transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate) !important;
+}
+
+/* SidebarInset main content - sync with sidebar */
+main.peer-data-\[variant\=inset\]\:rounded-xl,
+main.rounded-xl,
+.group\/sidebar-wrapper>main {
+    transition: margin-left var(--md-sys-motion-duration-long1) var(--md-sys-motion-easing-emphasized-decelerate),
+        padding-left var(--md-sys-motion-duration-long1) var(--md-sys-motion-easing-emphasized-decelerate),
+        width var(--md-sys-motion-duration-long1) var(--md-sys-motion-easing-emphasized-decelerate) !important;
 }

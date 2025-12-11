@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { ThemeProvider } from "@/providers";
+import { ThemeProvider, ChannelProvider } from "@/providers";
 import "./globals.css";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
+import { AppSidebar } from "@/components/app-sidebar"
+import { CollapsedServerSidebar } from "@/components/collapsed-server-sidebar"
 
 /**
  * Plus Jakarta Sans - Material Design 3 Typography
@@ -44,6 +47,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Google Material Symbols */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+        />
         {/* Prevent FOUC (Flash of Unstyled Content) */}
         <script
           dangerouslySetInnerHTML={{
@@ -69,7 +77,26 @@ export default function RootLayout({
       </head>
       <body className={plusJakartaSans.variable}>
         <ThemeProvider>
-          {children}
+          <ChannelProvider>
+            {/* Discord-style layout: ServerSidebar | ChannelSidebar | MainContent */}
+            <div className="h-screen flex overflow-hidden">
+              {/* Server Sidebar - Always visible, static on far left */}
+              <CollapsedServerSidebar />
+
+              {/* Rest of the app with collapsible sidebar */}
+              <SidebarProvider className="flex-1 overflow-hidden py-3 pr-3 gap-2">
+                <AppSidebar />
+                <SidebarInset className="md:pl-0 h-full overflow-hidden flex flex-col gap-2 rounded-xl shadow-lg bg-surface-container">
+                  <div className="flex items-center gap-2 px-4 pt-2 shrink-0">
+                    <SidebarTrigger />
+                  </div>
+                  <div className="flex-1 overflow-hidden bg-surface-container-lowest rounded-b-xl">
+                    {children}
+                  </div>
+                </SidebarInset>
+              </SidebarProvider>
+            </div>
+          </ChannelProvider>
         </ThemeProvider>
       </body>
     </html>

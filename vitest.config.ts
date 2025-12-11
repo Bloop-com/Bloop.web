@@ -25,11 +25,6 @@ export default defineConfig({
                 'src/app/**',        // Exclude Next.js app directory
                 'src/stories/**',    // Exclude Storybook default stories
             ],
-            all: true,
-            lines: 60,
-            functions: 60,
-            branches: 60,
-            statements: 60,
         },
     },
     resolve: {

@@ -1,7 +1,7 @@
 /**
- * Theme Toggle Component - Example Usage
+ * Theme Toggle Component
  * 
- * Demonstrates how to use the theme system with Material Design 3
+ * Simple theme switcher without UI component dependencies
  * 
  * @example
  * ```tsx
@@ -16,7 +16,6 @@
 
 import * as React from "react";
 import { useTheme } from "@/providers";
-import { IconButton } from "@/components/ui";
 
 export function ThemeToggle() {
     const { theme, toggleTheme, contrast, setContrast } = useTheme();
@@ -31,7 +30,6 @@ export function ThemeToggle() {
     // Keyboard shortcut: Ctrl/Cmd + Shift + L
     React.useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            // Check for Ctrl+Shift+L (Windows/Linux) or Cmd+Shift+L (Mac)
             if (
                 event.shiftKey &&
                 (event.ctrlKey || event.metaKey) &&
@@ -40,7 +38,6 @@ export function ThemeToggle() {
                 event.preventDefault();
                 toggleTheme();
 
-                // Announce to screen readers
                 const newTheme = theme === "light" ? "dark" : "light";
                 setAnnouncement(`Theme switched to ${newTheme} mode`);
             }
@@ -70,24 +67,32 @@ export function ThemeToggle() {
                 {announcement}
             </div>
 
-            {/* Theme Toggle */}
-            <IconButton
-                variant="tonal"
-                size="m"
+            {/* Theme Toggle Button */}
+            <button
                 onClick={() => {
                     toggleTheme();
                     const newTheme = theme === "light" ? "dark" : "light";
                     setAnnouncement(`Theme switched to ${newTheme} mode`);
                 }}
+                className="
+                    inline-flex items-center justify-center
+                    h-10 w-10 rounded-full
+                    bg-secondary-container text-on-secondary-container
+                    hover:bg-secondary-container/80
+                    active:bg-secondary-container/60
+                    transition-colors duration-200
+                    focus-visible:outline-none focus-visible:ring-2 
+                    focus-visible:ring-primary focus-visible:ring-offset-2
+                "
                 aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme (Ctrl+Shift+L)`}
                 title={`Current: ${theme} theme. Shortcut: Ctrl+Shift+L`}
             >
                 <span className="material-symbols-rounded" aria-hidden="true">
                     {theme === "light" ? "dark_mode" : "light_mode"}
                 </span>
-            </IconButton>
+            </button>
 
-            {/* Contrast Selector (Optional) */}
+            {/* Contrast Selector */}
             <div className="flex border border-outline rounded-full overflow-hidden">
                 {(["normal", "medium", "high"] as const).map((level) => (
                     <button
@@ -97,12 +102,12 @@ export function ThemeToggle() {
                             setAnnouncement(`Contrast set to ${level}`);
                         }}
                         className={`
-              px-3 py-2 text-label-medium transition-colors
-              ${contrast === level
+                            px-3 py-2 text-label-medium transition-colors
+                            ${contrast === level
                                 ? "bg-secondary-container text-on-secondary-container"
                                 : "text-on-surface-variant hover:bg-surface-variant"
                             }
-            `}
+                        `}
                         aria-label={`${level} contrast`}
                         aria-pressed={contrast === level}
                     >

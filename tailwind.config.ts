@@ -39,10 +39,6 @@ export default {
                 "surface-variant": "rgb(from var(--md-sys-color-surface-variant) r g b / <alpha-value>)",
                 "on-surface-variant": "rgb(from var(--md-sys-color-on-surface-variant) r g b / <alpha-value>)",
 
-                // === BACKGROUND ROLE ===
-                background: "rgb(from var(--md-sys-color-background) r g b / <alpha-value>)",
-                "on-background": "rgb(from var(--md-sys-color-on-background) r g b / <alpha-value>)",
-
                 // === OUTLINE ROLE ===
                 outline: "rgb(from var(--md-sys-color-outline) r g b / <alpha-value>)",
                 "outline-variant": "rgb(from var(--md-sys-color-outline-variant) r g b / <alpha-value>)",
@@ -58,6 +54,52 @@ export default {
                 "surface-container": "rgb(from var(--md-sys-color-surface-container) r g b / <alpha-value>)",
                 "surface-container-high": "rgb(from var(--md-sys-color-surface-container-high) r g b / <alpha-value>)",
                 "surface-container-highest": "rgb(from var(--md-sys-color-surface-container-highest) r g b / <alpha-value>)",
+
+                // === SHADCN/UI COMPATIBILITY (uses bridge variables from tokens.css) ===
+                // Note: 'background' uses the bridge variable which points to M3 --md-sys-color-background
+                background: "rgb(from var(--background) r g b / <alpha-value>)",
+                "on-background": "rgb(from var(--md-sys-color-on-background) r g b / <alpha-value>)",
+                foreground: "rgb(from var(--foreground) r g b / <alpha-value>)",
+                card: {
+                    DEFAULT: "rgb(from var(--card) r g b / <alpha-value>)",
+                    foreground: "rgb(from var(--card-foreground) r g b / <alpha-value>)",
+                },
+                popover: {
+                    DEFAULT: "rgb(from var(--popover) r g b / <alpha-value>)",
+                    foreground: "rgb(from var(--popover-foreground) r g b / <alpha-value>)",
+                },
+                muted: {
+                    DEFAULT: "rgb(from var(--muted) r g b / <alpha-value>)",
+                    foreground: "rgb(from var(--muted-foreground) r g b / <alpha-value>)",
+                },
+                accent: {
+                    DEFAULT: "rgb(from var(--accent) r g b / <alpha-value>)",
+                    foreground: "rgb(from var(--accent-foreground) r g b / <alpha-value>)",
+                },
+                destructive: {
+                    DEFAULT: "rgb(from var(--destructive) r g b / <alpha-value>)",
+                    foreground: "rgb(from var(--destructive-foreground) r g b / <alpha-value>)",
+                },
+                border: "rgb(from var(--border) r g b / <alpha-value>)",
+                input: "rgb(from var(--input) r g b / <alpha-value>)",
+                ring: "rgb(from var(--ring) r g b / <alpha-value>)",
+                sidebar: {
+                    DEFAULT: "rgb(from var(--sidebar) r g b / <alpha-value>)",
+                    foreground: "rgb(from var(--sidebar-foreground) r g b / <alpha-value>)",
+                    primary: "rgb(from var(--sidebar-primary) r g b / <alpha-value>)",
+                    "primary-foreground": "rgb(from var(--sidebar-primary-foreground) r g b / <alpha-value>)",
+                    accent: "rgb(from var(--sidebar-accent) r g b / <alpha-value>)",
+                    "accent-foreground": "rgb(from var(--sidebar-accent-foreground) r g b / <alpha-value>)",
+                    border: "rgb(from var(--sidebar-border) r g b / <alpha-value>)",
+                    ring: "rgb(from var(--sidebar-ring) r g b / <alpha-value>)",
+                },
+                chart: {
+                    1: "rgb(from var(--chart-1) r g b / <alpha-value>)",
+                    2: "rgb(from var(--chart-2) r g b / <alpha-value>)",
+                    3: "rgb(from var(--chart-3) r g b / <alpha-value>)",
+                    4: "rgb(from var(--chart-4) r g b / <alpha-value>)",
+                    5: "rgb(from var(--chart-5) r g b / <alpha-value>)",
+                },
             },
 
             borderRadius: {
@@ -68,6 +110,10 @@ export default {
                 l: "var(--md-sys-shape-corner-large)",
                 xl: "var(--md-sys-shape-corner-extra-large)",
                 full: "var(--md-sys-shape-corner-full)",
+                // shadcn compatibility
+                sm: "calc(var(--radius) - 4px)",
+                md: "var(--radius)",
+                lg: "calc(var(--radius) + 4px)",
             },
 
             boxShadow: {
