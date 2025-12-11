@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { stateLayer } from "../button/state-layer";
+import { cloneIconChildren } from "@/lib/icon-utils";
 
 /**
  * Segmented Button - Material Design 3
@@ -155,17 +156,7 @@ function SegmentedButtonItem({ value, children, className, ...props }: Segmented
             onClick={handleClick}
             {...props}
         >
-            {React.Children.map(children, (child) => {
-                if (React.isValidElement(child) && child.type && typeof child.type !== 'string') {
-                    // Clone Icon element with aria-hidden
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    return React.cloneElement(child as any, {
-                        size: 18,
-                        "aria-hidden": "true"
-                    });
-                }
-                return child;
-            })}
+            {cloneIconChildren(children, 18)}
         </button>
     );
 }

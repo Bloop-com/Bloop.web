@@ -4,6 +4,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { fabStateLayer } from "./state-layer";
 import { rippleEffect } from "../button/ripple";
+import { cloneIconChildren } from "@/lib/icon-utils";
+import { getSurfaceTint } from "@/lib/surface-tint";
 
 /**
  * Floating Action Button (FAB) - Material Design 3
@@ -89,6 +91,10 @@ export const FAB = React.forwardRef<HTMLButtonElement, FABProps>(
         // Elevation (FAB uses higher elevation than buttons)
         const elevation = lowered ? "shadow-e1 hover:shadow-e2" : "shadow-e3 hover:shadow-e4";
 
+        // Apply surface tint based on elevation level (M3 spec)
+        const elevationLevel = lowered ? 1 : 3;
+        const surfaceTintStyle = getSurfaceTint(elevationLevel);
+
         const base = `
             inline-flex items-center justify-center
             font-medium text-label-large
@@ -97,6 +103,9 @@ export const FAB = React.forwardRef<HTMLButtonElement, FABProps>(
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
             forced-colors:border forced-colors:border-[ButtonText]
         `;
+
+        // Clone icon children with M3-compliant sizing
+        const renderedChildren = cloneIconChildren(children, iconSizes[size]);
 
         return (
             <button
@@ -110,19 +119,10 @@ export const FAB = React.forwardRef<HTMLButtonElement, FABProps>(
                     rippleEffect,
                     className
                 )}
+                style={surfaceTintStyle}
                 {...props}
             >
-                {React.Children.map(children, (child) => {
-                    if (React.isValidElement(child) && child.type && typeof child.type !== 'string') {
-                        // Clone Icon element with size and aria-hidden
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        return React.cloneElement(child as any, {
-                            size: iconSizes[size],
-                            "aria-hidden": "true"
-                        });
-                    }
-                    return child;
-                })}
+                {renderedChildren}
             </button>
         );
     }

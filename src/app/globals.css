@@ -10,8 +10,19 @@
  * 
  * Provides smooth color transitions when theme changes
  * Uses Material Design motion tokens for optimal timing
+ * Optimized to apply only to interactive elements for performance
  */
-* {
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="radio"],
+[role="checkbox"],
+[role="switch"],
+[role="menuitem"],
+input,
+select,
+textarea {
   transition-property: background-color, color, border-color, box-shadow, fill, stroke;
   transition-duration: var(--md-sys-motion-duration-medium2);
   transition-timing-function: var(--md-sys-motion-easing-standard);

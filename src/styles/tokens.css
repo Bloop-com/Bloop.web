@@ -1,6 +1,8 @@
 :root {
     --md-sys-color-primary: rgb(69 81 186);
     --md-sys-color-surface-tint: rgb(72 83 188);
+    --md-sys-color-surface-tint-rgb: 72, 83, 188;
+    /* RGB values for gradient overlays */
     --md-sys-color-on-primary: rgb(255 255 255);
     --md-sys-color-primary-container: rgb(95 106 213);
     --md-sys-color-on-primary-container: rgb(255 251 255);
@@ -188,6 +190,8 @@
 :root[data-theme="dark"] {
     --md-sys-color-primary: rgb(189 194 255);
     --md-sys-color-surface-tint: rgb(189 194 255);
+    --md-sys-color-surface-tint-rgb: 189, 194, 255;
+    /* RGB values for gradient overlays */
     --md-sys-color-on-primary: rgb(17 30 141);
     --md-sys-color-primary-container: rgb(123 135 243);
     --md-sys-color-on-primary-container: rgb(3 18 134);

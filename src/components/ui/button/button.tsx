@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import { buttonColorVariants, elevationVariants } from "./variants";
 import { stateLayer } from "./state-layer";
 import { rippleEffect } from "./ripple";
+import { cloneIconChildren } from "@/lib/icon-utils";
+import { getSurfaceTint } from "@/lib/surface-tint";
 
 /**
  * Button Component - Material Design 3
@@ -55,6 +57,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         const widthClass = fullWidth ? "w-full" : "";
         const loadingClass = loading ? "cursor-wait" : "";
 
+        // Apply surface tint to elevated variant (M3 spec)
+        const surfaceTintStyle = variant === "elevated" ? getSurfaceTint(1) : {};
+
+        // Clone icon children with M3-compliant sizing (18px for buttons)
+        const renderedChildren = cloneIconChildren(children, 18);
+
         return (
             <button
                 ref={ref}
@@ -69,18 +77,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                     elevationVariants[variant],
                     className
                 )}
+                style={surfaceTintStyle}
                 {...props}
             >
                 {loading && (
                     <span
                         className="material-symbols-rounded animate-spin"
-                        aria-hidden="true"
+                        aria-hidden={true}
                         style={{ fontSize: "18px" }}
                     >
                         progress_activity
                     </span>
                 )}
-                {children}
+                {renderedChildren}
             </button>
         );
     }

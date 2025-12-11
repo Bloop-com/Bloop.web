@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { iconButtonVariants } from "./variants";
 import { stateLayer } from "./state-layer";
 import { rippleEffect } from "./ripple";
+import { cloneIconChildren } from "@/lib/icon-utils";
 
 /**
  * Icon Button Component - Material Design 3
@@ -174,22 +175,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
                 aria-pressed={selected !== undefined ? selected : undefined}
                 {...props}
             >
-                {/* Pass size to Icon if it's a valid React Element and doesn't have size prop set?
-                 Actually, our Icon accepts generic props. We can just clone element or rely on font-size.
-                 The Icon component uses font-size style, so text-[size]px on parent works if Icon uses em/inherit or if we pass it explicitly.
-                 Our Icon component takes `size` prop which defaults to 24.
-                 Ideally we should pass the size down.
-             */}
-                {React.Children.map(children, (child) => {
-                    if (React.isValidElement(child)) {
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        return React.cloneElement(child as any, {
-                            size: config.icon,
-                            "aria-hidden": "true"
-                        });
-                    }
-                    return child;
-                })}
+                {cloneIconChildren(children, config.icon)}
             </button>
         );
     }
