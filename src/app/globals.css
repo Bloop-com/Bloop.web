@@ -6,6 +6,101 @@
 @custom-variant dark (&:is(.dark *));
 
 /**
+ * Tailwind v4 @theme Configuration
+ * 
+ * Maps M3 Expressive Design Tokens to Tailwind's CSS-variable based theming.
+ * This allows using M3 tokens as Tailwind utilities (e.g., bg-primary, text-on-surface).
+ * 
+ * Note: The actual token values are defined in tokens.css with light/dark theme support.
+ * This @theme block registers them with Tailwind's theming system.
+ */
+@theme {
+  /* === M3 COLOR ROLES === */
+  --color-primary: var(--md-sys-color-primary);
+  --color-on-primary: var(--md-sys-color-on-primary);
+  --color-primary-container: var(--md-sys-color-primary-container);
+  --color-on-primary-container: var(--md-sys-color-on-primary-container);
+  
+  --color-secondary: var(--md-sys-color-secondary);
+  --color-on-secondary: var(--md-sys-color-on-secondary);
+  --color-secondary-container: var(--md-sys-color-secondary-container);
+  --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
+  
+  --color-tertiary: var(--md-sys-color-tertiary);
+  --color-on-tertiary: var(--md-sys-color-on-tertiary);
+  --color-tertiary-container: var(--md-sys-color-tertiary-container);
+  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+  
+  --color-error: var(--md-sys-color-error);
+  --color-on-error: var(--md-sys-color-on-error);
+  --color-error-container: var(--md-sys-color-error-container);
+  --color-on-error-container: var(--md-sys-color-on-error-container);
+  
+  /* === M3 SURFACE SYSTEM === */
+  --color-surface: var(--md-sys-color-surface);
+  --color-on-surface: var(--md-sys-color-on-surface);
+  --color-surface-variant: var(--md-sys-color-surface-variant);
+  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  
+  --color-surface-dim: var(--md-sys-color-surface-dim);
+  --color-surface-bright: var(--md-sys-color-surface-bright);
+  --color-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
+  --color-surface-container-low: var(--md-sys-color-surface-container-low);
+  --color-surface-container: var(--md-sys-color-surface-container);
+  --color-surface-container-high: var(--md-sys-color-surface-container-high);
+  --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
+  
+  --color-outline: var(--md-sys-color-outline);
+  --color-outline-variant: var(--md-sys-color-outline-variant);
+  
+  --color-inverse-surface: var(--md-sys-color-inverse-surface);
+  --color-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
+  --color-inverse-primary: var(--md-sys-color-inverse-primary);
+  
+  /* === M3 MOTION TOKENS === */
+  --duration-short1: var(--md-sys-motion-duration-short1);
+  --duration-short2: var(--md-sys-motion-duration-short2);
+  --duration-short3: var(--md-sys-motion-duration-short3);
+  --duration-short4: var(--md-sys-motion-duration-short4);
+  --duration-medium1: var(--md-sys-motion-duration-medium1);
+  --duration-medium2: var(--md-sys-motion-duration-medium2);
+  --duration-medium3: var(--md-sys-motion-duration-medium3);
+  --duration-medium4: var(--md-sys-motion-duration-medium4);
+  --duration-long1: var(--md-sys-motion-duration-long1);
+  --duration-long2: var(--md-sys-motion-duration-long2);
+  
+  --ease-standard: var(--md-sys-motion-easing-standard);
+  --ease-standard-decelerate: var(--md-sys-motion-easing-standard-decelerate);
+  --ease-standard-accelerate: var(--md-sys-motion-easing-standard-accelerate);
+  --ease-emphasized: var(--md-sys-motion-easing-emphasized);
+  --ease-emphasized-decelerate: var(--md-sys-motion-easing-emphasized-decelerate);
+  --ease-emphasized-accelerate: var(--md-sys-motion-easing-emphasized-accelerate);
+  
+  /* === M3 SHAPE TOKENS === */
+  --radius-none: var(--md-sys-shape-corner-none);
+  --radius-xs: var(--md-sys-shape-corner-extra-small);
+  --radius-sm: var(--md-sys-shape-corner-small);
+  --radius-md: var(--md-sys-shape-corner-medium);
+  --radius-lg: var(--md-sys-shape-corner-large);
+  --radius-xl: var(--md-sys-shape-corner-extra-large);
+  --radius-full: var(--md-sys-shape-corner-full);
+  
+  /* === M3 ELEVATION (SHADOW) === */
+  --shadow-e0: var(--md-sys-elevation-level0);
+  --shadow-e1: var(--md-sys-elevation-level1);
+  --shadow-e2: var(--md-sys-elevation-level2);
+  --shadow-e3: var(--md-sys-elevation-level3);
+  --shadow-e4: var(--md-sys-elevation-level4);
+  --shadow-e5: var(--md-sys-elevation-level5);
+  
+  /* === M3 STATE LAYERS === */
+  --state-hover: var(--md-sys-state-hover-state-layer-opacity);
+  --state-focus: var(--md-sys-state-focus-state-layer-opacity);
+  --state-pressed: var(--md-sys-state-pressed-state-layer-opacity);
+  --state-dragged: var(--md-sys-state-dragged-state-layer-opacity);
+}
+
+/**
  * Smooth Theme Transitions
  */
 button,

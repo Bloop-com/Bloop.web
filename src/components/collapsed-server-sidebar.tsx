@@ -1,12 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { useParams, useRouter } from "next/navigation";
 import { ServerSidebar } from "@/modules/chat/ui";
 import { mockServers, mockServerFolders } from "@/modules/chat/infrastructure/mock-data";
+import { getDefaultChannelForServer } from "@/lib/mock";
 import type { SidebarItem } from "@/modules/chat/domain";
 
 /**
  * CollapsedServerSidebar - Static server sidebar on the far left
+ * 
+ * REFACTORED: Now uses URL-based state via useParams()
  * 
  * Features:
  * - Unified list: servers and folders can be freely reordered together
@@ -16,9 +20,15 @@ import type { SidebarItem } from "@/modules/chat/domain";
  * - Drag server out of folder
  * - Drag folders to reorder
  * - Drag folder onto folder to merge
+ * - URL-based active state via useParams()
+ * - Navigation via router.push()
  */
 export function CollapsedServerSidebar() {
-    const [activeServerId, setActiveServerId] = React.useState("1");
+    const params = useParams();
+    const router = useRouter();
+
+    // Active server comes from URL, not local state
+    const activeServerId = (params?.serverId as string) || "";
 
     // Initialize unified items from mock data
     const [items, setItems] = React.useState<SidebarItem[]>(() => {
@@ -45,12 +55,30 @@ export function CollapsedServerSidebar() {
         ));
     };
 
+    // Navigate to server's default channel when server is clicked
+    const handleServerChange = React.useCallback((serverId: string) => {
+        // Handle home specially
+        if (serverId === "home") {
+            router.push("/");
+            return;
+        }
+
+        // Find the default channel for this server
+        const defaultChannel = getDefaultChannelForServer(serverId);
+
+        if (defaultChannel) {
+            router.push(`/${serverId}/${defaultChannel.id}`);
+        } else {
+            router.push(`/${serverId}`);
+        }
+    }, [router]);
+
     return (
         <div className="shrink-0 h-full">
             <ServerSidebar
                 items={items}
                 activeServerId={activeServerId}
-                onServerChange={setActiveServerId}
+                onServerChange={handleServerChange}
                 onFolderToggle={handleFolderToggle}
                 onUpdate={setItems}
             />

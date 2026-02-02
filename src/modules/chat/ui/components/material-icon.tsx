@@ -1,121 +1,207 @@
-// Material Symbols Icon Component
-// Uses Google Material Symbols font
+/**
+ * Material Icon Compatibility Layer
+ * 
+ * MIGRATED: Originally used Google Material Symbols font ligatures.
+ * Now uses lucide-react icons for consistency and no font dependency.
+ * 
+ * This file provides backward compatibility for existing code using `Icons.Add`, etc.
+ */
 
 import { cn } from "@/lib/utils";
+import {
+    Hash,
+    Volume2,
+    Megaphone,
+    Plus,
+    Settings,
+    ChevronDown,
+    ChevronRight,
+    Home,
+    Compass,
+    Folder,
+    Pencil,
+    Reply,
+    Forward,
+    MoreHorizontal,
+    MoreVertical,
+    SmilePlus,
+    Smile,
+    Copy,
+    Pin,
+    Link,
+    Trash,
+    Trash2,
+    MessageSquare,
+    MessageCircle,
+    Mail,
+    Bell,
+    Image,
+    Paperclip,
+    Film,
+    Play,
+    Pause,
+    Video,
+    Maximize,
+    PictureInPicture,
+    Mic,
+    MicOff,
+    Headphones,
+    VolumeX,
+    User,
+    Users,
+    LayoutGrid,
+    Puzzle,
+    Search,
+    X,
+    Check,
+    AudioWaveform,
+    Gift,
+    Camera,
+    StickyNote,
+    History,
+    Upload,
+    Eye,
+    Send,
+    Download,
+    type LucideIcon,
+} from "lucide-react";
 
+type SizeMap = {
+    sm: string;
+    md: string;
+    lg: string;
+    xl: string;
+};
+
+const sizeClasses: SizeMap = {
+    sm: "size-4",  // 16px
+    md: "size-5",  // 20px
+    lg: "size-6",  // 24px
+    xl: "size-8",  // 32px
+};
+
+interface IconProps {
+    className?: string;
+    size?: keyof SizeMap;
+    filled?: boolean;
+    weight?: number;
+}
+
+// Helper to create icon component with size support
+function createIcon(Icon: LucideIcon) {
+    return function IconComponent(props?: IconProps) {
+        const size = props?.size || "md";
+        return (
+            <Icon
+                className={cn(sizeClasses[size], props?.className)}
+            />
+        );
+    };
+}
+
+// Pre-defined icon shortcuts - now using lucide-react
+export const Icons = {
+    // Navigation & Actions
+    Hash: createIcon(Hash),
+    VolumeUp: createIcon(Volume2),
+    Campaign: createIcon(Megaphone),
+    Add: createIcon(Plus),
+    Settings: createIcon(Settings),
+    ChevronDown: createIcon(ChevronDown),
+    ChevronRight: createIcon(ChevronRight),
+    Home: createIcon(Home),
+    Explore: createIcon(Compass),
+    Folder: createIcon(Folder),
+
+    // Message Actions
+    Edit: createIcon(Pencil),
+    Reply: createIcon(Reply),
+    Forward: createIcon(Forward),
+    MoreHoriz: createIcon(MoreHorizontal),
+    MoreVert: createIcon(MoreVertical),
+    AddReaction: createIcon(SmilePlus),
+    EmojiEmotions: createIcon(Smile),
+
+    // Content Actions
+    ContentCopy: createIcon(Copy),
+    PushPin: createIcon(Pin),
+    Link: createIcon(Link),
+    Delete: createIcon(Trash),
+    DeleteForever: createIcon(Trash2),
+
+    // Thread & Forum
+    Forum: createIcon(MessageSquare),
+    ChatBubble: createIcon(MessageCircle),
+
+    // Status & Notifications
+    MarkUnread: createIcon(Mail),
+    Notifications: createIcon(Bell),
+
+    // Media & Files
+    Image: createIcon(Image),
+    AttachFile: createIcon(Paperclip),
+    Gif: createIcon(Film),
+    PlayArrow: createIcon(Play),
+    Pause: createIcon(Pause),
+    VideoLibrary: createIcon(Video),
+    OpenInFull: createIcon(Maximize),
+    PictureInPicture: createIcon(PictureInPicture),
+
+    // Audio & Voice
+    Mic: createIcon(Mic),
+    MicOff: createIcon(MicOff),
+    Headphones: createIcon(Headphones),
+    VolumeOff: createIcon(VolumeX),
+
+    // User & Profile
+    Person: createIcon(User),
+    Group: createIcon(Users),
+
+    // Apps & Extensions
+    Apps: createIcon(LayoutGrid),
+    Extension: createIcon(Puzzle),
+
+    // Misc
+    Search: createIcon(Search),
+    Close: createIcon(X),
+    Check: createIcon(Check),
+    RecordVoiceOver: createIcon(AudioWaveform),
+    CardGiftcard: createIcon(Gift),
+    PhotoCamera: createIcon(Camera),
+    StickyNote2: createIcon(StickyNote),
+
+    // Sticker Picker Icons
+    History: createIcon(History),
+    Upload: createIcon(Upload),
+    Visibility: createIcon(Eye),
+    Send: createIcon(Send),
+    Download: createIcon(Download),
+};
+
+// Legacy component for backward compatibility (renders nothing useful now)
 interface MaterialIconProps {
     name: string;
     className?: string;
-    size?: "sm" | "md" | "lg" | "xl";
+    size?: keyof SizeMap;
     filled?: boolean;
-    weight?: 100 | 200 | 300 | 400 | 500 | 600 | 700;
+    weight?: number;
 }
-
-const sizeClasses = {
-    sm: "text-base", // 16px
-    md: "text-xl",   // 20px
-    lg: "text-2xl",  // 24px
-    xl: "text-3xl",  // 30px
-};
 
 export function MaterialIcon({
     name,
     className,
     size = "md",
-    filled = false,
-    weight = 400,
 }: MaterialIconProps) {
+    // Fallback: Try to find a matching icon by name
+    const IconComponent = (Icons as Record<string, ReturnType<typeof createIcon>>)[name];
+    if (IconComponent) {
+        return IconComponent({ className, size });
+    }
+
+    // If no match, render a placeholder
     return (
-        <span
-            className={cn(
-                "material-symbols-outlined select-none",
-                sizeClasses[size],
-                className
-            )}
-            style={{
-                fontVariationSettings: `'FILL' ${filled ? 1 : 0}, 'wght' ${weight}, 'GRAD' 0, 'opsz' 24`,
-            }}
-        >
-            {name}
+        <span className={cn(sizeClasses[size], "inline-flex items-center justify-center", className)}>
+            ?
         </span>
     );
 }
-
-// Pre-defined icon shortcuts for common Discord-like UI icons
-export const Icons = {
-    // Navigation & Actions
-    Hash: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="tag" {...props} />,
-    VolumeUp: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="volume_up" {...props} />,
-    Campaign: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="campaign" {...props} />,
-    Add: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="add" {...props} />,
-    Settings: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="settings" {...props} />,
-    ChevronDown: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="expand_more" {...props} />,
-    ChevronRight: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="chevron_right" {...props} />,
-    Home: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="home" {...props} />,
-    Explore: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="explore" {...props} />,
-    Folder: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="folder" {...props} />,
-
-    // Message Actions
-    Edit: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="edit" {...props} />,
-    Reply: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="reply" {...props} />,
-    Forward: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="forward" {...props} />,
-    MoreHoriz: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="more_horiz" {...props} />,
-    MoreVert: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="more_vert" {...props} />,
-    AddReaction: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="add_reaction" {...props} />,
-    EmojiEmotions: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="emoji_emotions" {...props} />,
-
-    // Content Actions
-    ContentCopy: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="content_copy" {...props} />,
-    PushPin: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="push_pin" {...props} />,
-    Link: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="link" {...props} />,
-    Delete: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="delete" {...props} />,
-    DeleteForever: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="delete_forever" {...props} />,
-
-    // Thread & Forum
-    Forum: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="forum" {...props} />,
-    ChatBubble: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="chat_bubble" {...props} />,
-
-    // Status & Notifications
-    MarkUnread: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="mark_email_unread" {...props} />,
-    Notifications: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="notifications" {...props} />,
-
-    // Media & Files
-    Image: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="image" {...props} />,
-    AttachFile: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="attach_file" {...props} />,
-    Gif: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="gif_box" {...props} />,
-    PlayArrow: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="play_arrow" {...props} />,
-    Pause: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="pause" {...props} />,
-    VideoLibrary: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="video_library" {...props} />,
-    OpenInFull: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="open_in_full" {...props} />,
-    PictureInPicture: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="picture_in_picture_alt" {...props} />,
-
-    // Audio & Voice
-    Mic: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="mic" {...props} />,
-    MicOff: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="mic_off" {...props} />,
-    Headphones: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="headphones" {...props} />,
-    VolumeOff: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="volume_off" {...props} />,
-
-    // User & Profile
-    Person: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="person" {...props} />,
-    Group: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="group" {...props} />,
-
-    // Apps & Extensions
-    Apps: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="apps" {...props} />,
-    Extension: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="extension" {...props} />,
-
-    // Misc
-    Search: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="search" {...props} />,
-    Close: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="close" {...props} />,
-    Check: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="check" {...props} />,
-    RecordVoiceOver: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="record_voice_over" {...props} />,
-    CardGiftcard: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="card_giftcard" {...props} />,
-    PhotoCamera: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="photo_camera" {...props} />,
-    StickyNote2: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="sticky_note_2" {...props} />,
-
-    // Sticker Picker Icons
-    History: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="history" {...props} />,
-    Upload: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="upload" {...props} />,
-    Visibility: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="visibility" {...props} />,
-    Send: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="send" {...props} />,
-    Download: (props?: Partial<MaterialIconProps>) => <MaterialIcon name="download" {...props} />,
-};

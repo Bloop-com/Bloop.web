@@ -2,13 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider, ChannelProvider } from "@/providers";
 import { ChatQueryProvider } from "@/modules/chat";
+import { RealTimeProvider } from "@/shared/infrastructure/realtime";
+import { VideoPlayerProvider } from "@/modules/chat/ui/components/VideoPlayerProvider";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
-import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/app-sidebar"
-import { CollapsedServerSidebar } from "@/components/collapsed-server-sidebar"
-import { ChannelTitle } from "@/components/channel-title"
-import { VideoPlayerProvider } from "@/modules/chat/ui/components/VideoPlayerProvider"
-import { Toaster } from "@/components/ui/sonner"
 
 /**
  * Plus Jakarta Sans - Material Design 3 Typography
@@ -23,7 +20,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-plus-jakarta-sans",
-  weight: ["400", "500", "600", "700"], // M3 typography weights
+  weight: ["400", "500", "600", "700"],
   preload: true,
   fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
 });
@@ -43,6 +40,18 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
+/**
+ * Root Layout - Clean Provider Shell
+ * 
+ * Contains ONLY:
+ * - HTML/Body with fonts
+ * - Global providers (Theme, Query, RealTime, Channel, VideoPlayer)
+ * - Toaster for notifications
+ * 
+ * UI markup is delegated to nested layouts:
+ * - (main)/layout.tsx → Server Rail
+ * - (main)/[serverId]/layout.tsx → Channel Sidebar
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -51,11 +60,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Material Symbols */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-        />
         {/* Prevent FOUC (Flash of Unstyled Content) */}
         <script
           dangerouslySetInnerHTML={{
@@ -82,29 +86,13 @@ export default function RootLayout({
       <body className={plusJakartaSans.variable}>
         <ThemeProvider>
           <ChatQueryProvider>
-            <ChannelProvider>
-              <VideoPlayerProvider>
-                {/* Chat-style layout: ServerSidebar | ChannelSidebar | MainContent */}
-                <div className="h-screen flex overflow-hidden">
-                  {/* Server Sidebar - Always visible, static on far left */}
-                  <CollapsedServerSidebar />
-
-                  {/* Rest of the app with collapsible sidebar */}
-                  <SidebarProvider className="flex-1 overflow-hidden py-3 pr-3 gap-2">
-                    <AppSidebar />
-                    <SidebarInset className="md:pl-0 h-full overflow-hidden flex flex-col gap-2 rounded-xl shadow-lg bg-surface-container">
-                      <div className="flex items-center gap-3 px-4 py-3 shrink-0">
-                        <SidebarTrigger />
-                        <ChannelTitle />
-                      </div>
-                      <div className="flex-1 overflow-hidden bg-surface-container-lowest rounded-b-xl">
-                        {children}
-                      </div>
-                    </SidebarInset>
-                  </SidebarProvider>
-                </div>
-              </VideoPlayerProvider>
-            </ChannelProvider>
+            <RealTimeProvider autoConnect>
+              <ChannelProvider>
+                <VideoPlayerProvider>
+                  {children}
+                </VideoPlayerProvider>
+              </ChannelProvider>
+            </RealTimeProvider>
           </ChatQueryProvider>
         </ThemeProvider>
         <Toaster />

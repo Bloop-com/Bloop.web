@@ -1,11 +1,14 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { useParams } from "next/navigation"
 import { Hash, Volume2, Megaphone, ChevronDown, Plus, Settings, Mic, Headphones } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { useChannel } from "@/providers"
 import { Badge } from "@/components/ui"
+import { getServerById, getChannelsForServer, MOCK_CATEGORIES } from "@/lib/mock"
 import {
     Sidebar,
     SidebarContent,
@@ -32,17 +35,10 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import type { Channel as MockChannel } from "@/modules/channel"
 
-// Channel types
-type ChannelType = "text" | "voice" | "announcement"
-
-interface Channel {
-    id: string
-    name: string
-    type: ChannelType
-    unread?: boolean
-    mentions?: number
-}
+// Channel types for display
+type ChannelType = "text" | "voice" | "announcement" | "forum" | "stage"
 
 interface User {
     name: string
@@ -51,35 +47,20 @@ interface User {
     status: "online" | "idle" | "dnd" | "offline"
 }
 
-// Sample data for Discord-style sidebar
-const data = {
-    server: {
-        name: "Bloop Community",
-        icon: "🚀",
-    },
-    user: {
-        name: "John Doe",
-        email: "john@example.com",
-        avatar: "/avatars/user.jpg",
-        status: "online" as const,
-    },
-    textChannels: [
-        { id: "1", name: "genel", type: "text" as const, unread: true },
-        { id: "2", name: "ss-sessizlik", type: "text" as const, mentions: 99 },
-        { id: "3", name: "oyun-sohbet", type: "text" as const },
-        { id: "4", name: "duyurular", type: "announcement" as const },
-    ],
-    voiceChannels: [
-        { id: "5", name: "Genel Ses", type: "voice" as const },
-        { id: "6", name: "Oyun Odası", type: "voice" as const },
-        { id: "7", name: "Müzik", type: "voice" as const },
-    ],
+// Static user data (will be replaced with identity module)
+const userData: User = {
+    name: "John Doe",
+    email: "john@example.com",
+    avatar: "/avatars/user.jpg",
+    status: "online",
 }
 
-const channelIcons = {
+const channelIcons: Record<ChannelType, React.ComponentType<{ className?: string }>> = {
     text: Hash,
     voice: Volume2,
     announcement: Megaphone,
+    forum: Hash,
+    stage: Volume2,
 }
 
 const statusColors = {
@@ -89,10 +70,33 @@ const statusColors = {
     offline: "bg-gray-500",
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-    const { activeChannelId, setActiveChannelId, channels } = useChannel()
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+    serverId?: string
+}
+
+/**
+ * AppSidebar - Channel sidebar for a specific server
+ * 
+ * REFACTORED: Now accepts serverId from layout params and fetches channels from MockSeed
+ */
+export function AppSidebar({ serverId, ...props }: AppSidebarProps) {
+    const params = useParams()
+
+    // Get serverId from props (layout) or fallback to params
+    const effectiveServerId = serverId || (params.serverId as string)
+    const activeChannelId = params.channelId as string | undefined
+
+    // Get server and channels from MockSeed
+    const server = effectiveServerId ? getServerById(effectiveServerId) : null
+    const channels = effectiveServerId ? getChannelsForServer(effectiveServerId) : []
+
+    // Filter channels by type
     const textChannels = channels.filter(c => c.type !== "voice")
     const voiceChannels = channels.filter(c => c.type === "voice")
+
+    // Fallback if no server found
+    const serverName = server?.name || "Unknown Server"
+    const serverIcon = server?.iconEmoji || "🎮"
 
     return (
         <Sidebar collapsible="icon" variant="inset" {...props}>
@@ -104,10 +108,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             <DropdownMenuTrigger asChild>
                                 <button className="flex items-center gap-2 w-full p-2 rounded-lg data-[state=open]:bg-surface-container-high hover:bg-surface-container-high">
                                     <div className="flex shrink-0 aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-lg">
-                                        {data.server.icon}
+                                        {serverIcon}
                                     </div>
                                     <div className="grid flex-1 text-left text-sm leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
-                                        <span className="truncate font-bold">{data.server.name}</span>
+                                        <span className="truncate font-bold">{serverName}</span>
                                     </div>
                                     <ChevronDown className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
                                 </button>
@@ -139,16 +143,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <ChannelCategory
                     title="Metin Kanalları"
                     channels={textChannels}
+                    serverId={effectiveServerId}
                     activeChannelId={activeChannelId}
-                    onChannelChange={setActiveChannelId}
                 />
 
                 {/* Voice Channels */}
                 <ChannelCategory
                     title="Ses Kanalları"
                     channels={voiceChannels}
+                    serverId={effectiveServerId}
                     activeChannelId={activeChannelId}
-                    onChannelChange={setActiveChannelId}
                 />
             </SidebarContent>
 
@@ -159,19 +163,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         <div className="flex items-center gap-2 w-full p-2 rounded-lg bg-surface-container-low/80 hover:bg-surface-container-high group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
                             <div className="relative shrink-0">
                                 <Avatar className="size-8 rounded-full">
-                                    <AvatarImage src={data.user.avatar} alt={data.user.name} />
+                                    <AvatarImage src={userData.avatar} alt={userData.name} />
                                     <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                                        {data.user.name.split(" ").map(n => n[0]).join("")}
+                                        {userData.name.split(" ").map(n => n[0]).join("")}
                                     </AvatarFallback>
                                 </Avatar>
                                 <span className={cn(
                                     "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-sidebar",
-                                    statusColors[data.user.status]
+                                    statusColors[userData.status]
                                 )} />
                             </div>
                             <div className="grid flex-1 text-left text-sm leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
-                                <span className="truncate font-semibold">{data.user.name}</span>
-                                <span className="truncate text-xs text-on-surface-variant">{data.user.email}</span>
+                                <span className="truncate font-semibold">{userData.name}</span>
+                                <span className="truncate text-xs text-on-surface-variant">{userData.email}</span>
                             </div>
                             <div className="flex gap-0.5 group-data-[collapsible=icon]:hidden">
                                 <button className="p-1.5 rounded-md hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors">
@@ -196,12 +200,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 interface ChannelCategoryProps {
     title: string
-    channels: Channel[]
-    activeChannelId: string
-    onChannelChange: (id: string) => void
+    channels: MockChannel[]
+    serverId: string
+    activeChannelId?: string
 }
 
-function ChannelCategory({ title, channels, activeChannelId, onChannelChange }: ChannelCategoryProps) {
+function ChannelCategory({ title, channels, serverId, activeChannelId }: ChannelCategoryProps) {
     const [isOpen, setIsOpen] = React.useState(true)
 
     if (channels.length === 0) return null
@@ -225,32 +229,34 @@ function ChannelCategory({ title, channels, activeChannelId, onChannelChange }: 
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {channels.map((channel) => {
-                                const Icon = channelIcons[channel.type]
+                                const Icon = channelIcons[channel.type] || Hash
                                 const isActive = channel.id === activeChannelId
 
                                 return (
                                     <SidebarMenuItem key={channel.id}>
                                         <SidebarMenuButton
-                                            onClick={() => onChannelChange(channel.id)}
+                                            asChild
                                             isActive={isActive}
                                             className={cn(
                                                 "transition-all duration-200",
                                                 isActive
                                                     ? "bg-surface-container-highest text-on-surface font-medium"
                                                     : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface",
-                                                channel.unread && !isActive && "text-on-surface font-semibold"
+                                                channel.unreadCount && channel.unreadCount > 0 && !isActive && "text-on-surface font-semibold"
                                             )}
                                         >
-                                            <Icon className={cn(
-                                                "size-4 transition-colors",
-                                                isActive ? "text-on-surface" : "text-on-surface-variant"
-                                            )} />
-                                            <span className="truncate">{channel.name}</span>
-                                            {channel.mentions && channel.mentions > 0 && (
-                                                <Badge className="ml-auto h-5 min-w-5 px-1.5 bg-error text-on-error text-xs">
-                                                    {channel.mentions}
-                                                </Badge>
-                                            )}
+                                            <Link href={`/${serverId}/${channel.id}`}>
+                                                <Icon className={cn(
+                                                    "size-4 transition-colors",
+                                                    isActive ? "text-on-surface" : "text-on-surface-variant"
+                                                )} />
+                                                <span className="truncate">{channel.name}</span>
+                                                {channel.unreadCount && channel.unreadCount > 0 && (
+                                                    <Badge className="ml-auto h-5 min-w-5 px-1.5 bg-error text-on-error text-xs">
+                                                        {channel.unreadCount > 99 ? "99+" : channel.unreadCount}
+                                                    </Badge>
+                                                )}
+                                            </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 )

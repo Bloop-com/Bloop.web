@@ -20,6 +20,8 @@ export * from "./components/material-icon";
 export * from "./components/NewMessageIndicator";
 export * from "./components/UnreadDivider";
 export * from "./components/MessageList";
+export * from "./components/VirtualizedMessageList";
+export * from "./components/TypingBubble";
 export * from "./components/GifPicker";
 
 // Hooks
