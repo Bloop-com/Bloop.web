@@ -3,18 +3,19 @@
 import * as React from "react";
 import { useTheme, useChannel } from "@/providers";
 import {
-  ServerSidebar,
-  ChannelSidebar,
   ChatArea,
   MemberSidebar,
-  mockServers,
-  mockChannels,
   mockMessages as initialMockMessages,
   mockMembers,
   mockCurrentUser,
-  useRecentEmojis,
   type Message,
-} from "@/components/discord";
+  type GifData,
+  type Sticker,
+  type Attachment,
+  type AttachmentType,
+} from "@/modules/chat";
+import { type AttachedFile } from "@/modules/chat/ui/components/message-input";
+import { useRecentEmojis } from "@/modules/chat/ui/hooks/useRecentEmojis";
 
 export default function Home() {
   const { theme, setTheme } = useTheme();
@@ -34,7 +35,7 @@ export default function Home() {
   const activeChannel = channels.find((c) => c.id === activeChannelId) || channels[0];
 
   // Handle send message
-  const handleSendMessage = () => {
+  const handleSendMessage = (replyTo?: { id: string; author: string; content: string; type?: 'text' | 'gif' | 'sticker' | 'image' | 'video' | 'audio' | 'document' } | null) => {
     if (messageInput.trim()) {
       const newMessage: Message = {
         id: String(Date.now()),
@@ -48,10 +49,86 @@ export default function Home() {
           hour: "2-digit",
           minute: "2-digit"
         }),
+        replyTo: replyTo ?? undefined,
       };
       setMessages((prev) => [...prev, newMessage]);
       setMessageInput("");
     }
+  };
+
+  // Handle send GIF
+  const handleSendGif = (gif: GifData, replyTo?: { id: string; author: string; content: string } | null) => {
+    const newMessage: Message = {
+      id: String(Date.now()),
+      author: {
+        name: mockCurrentUser.name,
+        avatar: mockCurrentUser.avatar,
+        isOnline: true
+      },
+      content: "",
+      timestamp: new Date().toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }),
+      gif,
+      replyTo: replyTo ?? undefined,
+    };
+    setMessages((prev) => [...prev, newMessage]);
+  };
+
+  // Handle send Sticker
+  const handleSendSticker = (sticker: Sticker, replyTo?: { id: string; author: string; content: string } | null) => {
+    const newMessage: Message = {
+      id: String(Date.now()),
+      author: {
+        name: mockCurrentUser.name,
+        avatar: mockCurrentUser.avatar,
+        isOnline: true
+      },
+      content: "",
+      timestamp: new Date().toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }),
+      sticker,
+      replyTo: replyTo ?? undefined,
+    };
+    setMessages((prev) => [...prev, newMessage]);
+  };
+
+  // Handle send message with attachments
+  const handleSendWithAttachments = (message: string, attachedFiles: AttachedFile[], replyTo?: { id: string; author: string; content: string } | null) => {
+    // Convert AttachedFiles to Attachments with spoiler support
+    // IMPORTANT: Create NEW blob URLs from File objects, don't reuse preview URLs
+    // Preview URLs get revoked after send, so we need fresh URLs for the message
+    const attachments: Attachment[] = attachedFiles.map((af, index) => ({
+      id: `${Date.now()}-${index}`,
+      name: af.name,
+      url: URL.createObjectURL(af.file), // Always create fresh URL from File
+      type: af.type,
+      size: af.file.size,
+      mimeType: af.file.type,
+      file: af.file, // Store original File for downloads
+      isSpoiler: af.isSpoiler,
+      altText: af.altText,
+    }));
+
+    const newMessage: Message = {
+      id: String(Date.now()),
+      author: {
+        name: mockCurrentUser.name,
+        avatar: mockCurrentUser.avatar,
+        isOnline: true
+      },
+      content: message,
+      timestamp: new Date().toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }),
+      attachments,
+      replyTo: replyTo ?? undefined,
+    };
+    setMessages((prev) => [...prev, newMessage]);
   };
 
   // Handle edit message
@@ -123,24 +200,6 @@ export default function Home() {
 
   return (
     <div className="h-full flex bg-surface-container-lowest overflow-hidden">
-      {/* Server Sidebar
-      
-       <ServerSidebar
-        servers={mockServers}
-        activeServerId={activeServerId}
-        onServerChange={setActiveServerId}
-      />
-
-      <ChannelSidebar
-        serverName="Tim Mal Taktiks"
-        channels={mockChannels}
-        activeChannelId={activeChannelId}
-        currentUser={mockCurrentUser}
-        onChannelChange={setActiveChannelId}
-      />
-      
-      - Far Left */}
-
 
       {/* Main Chat Area */}
       <ChatArea
@@ -151,9 +210,12 @@ export default function Home() {
         recentEmojis={recentEmojis}
         onMessageInputChange={setMessageInput}
         onSendMessage={handleSendMessage}
+        onSendGif={handleSendGif}
+        onSendSticker={handleSendSticker}
         onEditMessage={handleEditMessage}
         onDeleteMessage={handleDeleteMessage}
         onReactMessage={handleReaction}
+        onSendWithAttachments={handleSendWithAttachments}
       />
 
       {/* Members Sidebar - Right */}

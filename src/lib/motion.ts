@@ -249,7 +249,7 @@ export function staggerDelay(index: number, baseDelay = 0.05): number {
  */
 export function createFlashAnimation(color: string, duration = M3_DURATION.long2) {
     return {
-        backgroundColor: ["transparent", color, "transparent"],
+        backgroundColor: ["rgba(0, 0, 0, 0)", color, "rgba(0, 0, 0, 0)"],
         transition: { duration, ease: M3_EASING.emphasized },
     };
 }
@@ -258,5 +258,5 @@ export function createFlashAnimation(color: string, duration = M3_DURATION.long2
  * M3 Primary color flash for edit highlights
  */
 export const primaryFlashAnimation = {
-    backgroundColor: ["transparent", "rgba(136, 57, 239, 0.25)", "transparent"],
+    backgroundColor: ["rgba(0, 0, 0, 0)", "rgba(136, 57, 239, 0.25)", "rgba(0, 0, 0, 0)"],
 };

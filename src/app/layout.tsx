@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider, ChannelProvider } from "@/providers";
+import { ChatQueryProvider } from "@/modules/chat";
 import "./globals.css";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import { CollapsedServerSidebar } from "@/components/collapsed-server-sidebar"
+import { ChannelTitle } from "@/components/channel-title"
+import { VideoPlayerProvider } from "@/modules/chat/ui/components/VideoPlayerProvider"
+import { Toaster } from "@/components/ui/sonner"
 
 /**
  * Plus Jakarta Sans - Material Design 3 Typography
@@ -77,27 +81,33 @@ export default function RootLayout({
       </head>
       <body className={plusJakartaSans.variable}>
         <ThemeProvider>
-          <ChannelProvider>
-            {/* Discord-style layout: ServerSidebar | ChannelSidebar | MainContent */}
-            <div className="h-screen flex overflow-hidden">
-              {/* Server Sidebar - Always visible, static on far left */}
-              <CollapsedServerSidebar />
+          <ChatQueryProvider>
+            <ChannelProvider>
+              <VideoPlayerProvider>
+                {/* Chat-style layout: ServerSidebar | ChannelSidebar | MainContent */}
+                <div className="h-screen flex overflow-hidden">
+                  {/* Server Sidebar - Always visible, static on far left */}
+                  <CollapsedServerSidebar />
 
-              {/* Rest of the app with collapsible sidebar */}
-              <SidebarProvider className="flex-1 overflow-hidden py-3 pr-3 gap-2">
-                <AppSidebar />
-                <SidebarInset className="md:pl-0 h-full overflow-hidden flex flex-col gap-2 rounded-xl shadow-lg bg-surface-container">
-                  <div className="flex items-center gap-2 px-4 pt-2 shrink-0">
-                    <SidebarTrigger />
-                  </div>
-                  <div className="flex-1 overflow-hidden bg-surface-container-lowest rounded-b-xl">
-                    {children}
-                  </div>
-                </SidebarInset>
-              </SidebarProvider>
-            </div>
-          </ChannelProvider>
+                  {/* Rest of the app with collapsible sidebar */}
+                  <SidebarProvider className="flex-1 overflow-hidden py-3 pr-3 gap-2">
+                    <AppSidebar />
+                    <SidebarInset className="md:pl-0 h-full overflow-hidden flex flex-col gap-2 rounded-xl shadow-lg bg-surface-container">
+                      <div className="flex items-center gap-3 px-4 py-3 shrink-0">
+                        <SidebarTrigger />
+                        <ChannelTitle />
+                      </div>
+                      <div className="flex-1 overflow-hidden bg-surface-container-lowest rounded-b-xl">
+                        {children}
+                      </div>
+                    </SidebarInset>
+                  </SidebarProvider>
+                </div>
+              </VideoPlayerProvider>
+            </ChannelProvider>
+          </ChatQueryProvider>
         </ThemeProvider>
+        <Toaster />
       </body>
     </html>
   );

@@ -20,8 +20,8 @@ const ChannelContext = React.createContext<ChannelContextType | undefined>(undef
 
 // Default channels data
 const defaultChannels: Channel[] = [
-    { id: "1", name: "genel", type: "text", unread: true },
-    { id: "2", name: "ss-sessizlik", type: "text", mentions: 3 },
+    { id: "1", name: "genel", type: "text" },
+    { id: "2", name: "ss-sessizlik", type: "text" },
     { id: "3", name: "oyun-sohbet", type: "text" },
     { id: "4", name: "duyurular", type: "announcement" },
     { id: "5", name: "Genel Ses", type: "voice" },

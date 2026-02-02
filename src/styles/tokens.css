@@ -647,3 +647,165 @@ main.rounded-xl,
         padding-left var(--md-sys-motion-duration-long1) var(--md-sys-motion-easing-emphasized-decelerate),
         width var(--md-sys-motion-duration-long1) var(--md-sys-motion-easing-emphasized-decelerate) !important;
 }
+
+/*
+   M3 EXPRESSIVE ANIMATION KEYFRAMES
+   Used by StickerPicker, GifPicker, and other expressive components
+*/
+
+/* Container scale + fade entrance */
+@keyframes m3-scale-fade-in {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Dialog entrance with scale only (centering handled by DialogContent) */
+@keyframes m3-dialog-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Sticker/item pop entrance */
+@keyframes m3-sticker-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* List item slide in from left */
+@keyframes m3-list-item-enter {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Icon bounce for emphasis */
+@keyframes m3-icon-bounce {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    60% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Progress bar fill animation */
+@keyframes m3-progress-fill {
+    from {
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    to {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+}
+
+/* Button entrance */
+@keyframes m3-button-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Preview image entrance */
+@keyframes m3-preview-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Upload icon pulse for drag state */
+@keyframes m3-upload-pulse {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.15);
+    }
+}
+
+/* Field slide in */
+@keyframes m3-field-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Simple fade in */
+@keyframes m3-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Bounce animation for upload icon */
+@keyframes m3-bounce {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
