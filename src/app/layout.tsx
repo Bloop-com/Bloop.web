@@ -5,6 +5,7 @@ import { ChatQueryProvider } from "@/modules/chat";
 import { RealTimeProvider } from "@/shared/infrastructure/realtime";
 import { VideoPlayerProvider } from "@/modules/chat/ui/components/VideoPlayerProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { DataPurger } from "@/components/dev/DataPurger";
 import "./globals.css";
 
 /**
@@ -84,6 +85,8 @@ export default function RootLayout({
         />
       </head>
       <body className={plusJakartaSans.variable}>
+        {/* ☢️ PHASE 8: Data Purger - Remove after zombie data is fixed */}
+        <DataPurger />
         <ThemeProvider>
           <ChatQueryProvider>
             <RealTimeProvider autoConnect>

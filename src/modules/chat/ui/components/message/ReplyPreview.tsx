@@ -1,6 +1,7 @@
 /**
  * ReplyPreview - Displays the replied-to message preview
  * 
+ * PHASE 8: Fixed to check TYPE FIRST for media messages.
  * WhatsApp-style reply preview with icon indicators for different content types
  */
 
@@ -25,10 +26,7 @@ interface ReplyPreviewProps {
 
 export function ReplyPreview({ replyTo, onClick }: ReplyPreviewProps) {
     const renderContent = () => {
-        if (replyTo.content) {
-            return replyTo.content;
-        }
-
+        // 🚨 CHECK TYPE FIRST - Media types get icon + label regardless of content
         switch (replyTo.type) {
             case 'gif':
                 return (
@@ -72,7 +70,13 @@ export function ReplyPreview({ replyTo, onClick }: ReplyPreviewProps) {
                         <span>Dosya</span>
                     </>
                 );
+            case 'text':
             default:
+                // For text type, show actual content
+                if (replyTo.content && replyTo.content.trim()) {
+                    return replyTo.content;
+                }
+                // Fallback for empty content with no type
                 return <span className="italic">Mesaj</span>;
         }
     };

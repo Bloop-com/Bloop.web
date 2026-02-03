@@ -1,16 +1,14 @@
 /**
  * VirtualizedMessageList - High-performance message list using react-virtuoso
  * 
+ * PHASE 8: Added defensive key generation to prevent crashes from corrupt data.
+ * 
  * Features:
  * - Dynamic height messages (text, images, embeds auto-measured)
  * - "Stick to Bottom" behavior (auto-scroll when new message arrives)
  * - Scroll position preservation when reading history
  * - Bi-directional scrolling for chat apps
- * 
- * Architecture:
- * - Wraps existing MessageItem component (no changes needed)
- * - Uses Virtuoso's followOutput for chat UX
- * - Maintains same API as original MessageList
+ * - DEFENSIVE: Fallback keys for empty/null message IDs
  */
 
 "use client";
@@ -84,6 +82,26 @@ function ScrollSeekPlaceholder({ height }: { height: number }) {
             </div>
         </div>
     );
+}
+
+// ==========================================
+// 🚨 DEFENSIVE KEY GENERATOR
+// Ensures we NEVER have empty/null keys
+// ==========================================
+function getMessageKey(message: Message, index: number): string {
+    // Priority 1: Use message ID if valid
+    if (message.id && typeof message.id === 'string' && message.id.trim() !== '') {
+        return message.id;
+    }
+
+    // Priority 2: Use clientId if available (optimistic messages)
+    if ((message as any).clientId && typeof (message as any).clientId === 'string') {
+        return (message as any).clientId;
+    }
+
+    // Priority 3: Fallback with index + timestamp
+    console.warn(`[VirtualizedMessageList] Message at index ${index} has empty ID, using fallback key`);
+    return `fallback-${index}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 }
 
 // === COMPONENT ===
@@ -176,11 +194,14 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
             const showDivider = firstUnreadIndex !== null && index === firstUnreadIndex;
             const isHighlighted = highlightedMessageId === message.id;
 
+            // 🚨 DEFENSIVE: Use getMessageKey for guaranteed unique key
+            const safeKey = getMessageKey(message, index);
+
             return (
-                <div key={message.id}>
+                <div key={safeKey} className="py-1">
                     <UnreadDivider visible={showDivider} />
                     <MessageItem
-                        id={`message-${message.id}`}
+                        id={`message-${safeKey}`}
                         message={message}
                         isFirstInGroup={isFirstInGroup}
                         isOwnMessage={isOwnMessage}
@@ -291,6 +312,9 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
                 ref={virtuosoRef}
                 data={messages}
                 itemContent={itemContent}
+
+                // 🚨 PHASE 9: Explicit defensive key computation
+                computeItemKey={(index, message) => getMessageKey(message, index)}
 
                 // Chat UX behavior
                 followOutput={followOutput}

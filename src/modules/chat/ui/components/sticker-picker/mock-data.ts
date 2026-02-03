@@ -1,59 +1,122 @@
 /**
- * Sticker Picker Mock Data
+ * Sticker Picker - Mock Data
  * 
- * Mock server sticker packs for development
+ * PHASE 8: All URLs replaced with placehold.co to avoid 404 errors.
+ * All IDs are guaranteed non-empty strings.
+ * Uses domain types for compatibility.
  */
 
-import type { ServerId } from "@/modules/chat/domain";
-import type { ServerStickerPack } from "./types";
+import type { Sticker, StickerPack } from "@/modules/chat/domain";
 
-export const MOCK_SERVER_PACKS: ServerStickerPack[] = [
+// === SERVER STICKER PACK (Extended for UI) ===
+
+export interface ServerStickerPack extends StickerPack {
+    serverName: string;
+    serverIcon: string;
+    canManage: boolean;
+    maxStickers: number;
+}
+
+// === MOCK STICKER PACKS ===
+// All sticker URLs use placehold.co with unique text for each sticker
+
+export const MOCK_STICKER_PACKS: StickerPack[] = [
     {
-        id: "bloop-community",
+        id: "pack-bloop-community",
         name: "Bloop Community",
-        icon: "🌐",
-        serverName: "Bloop Community",
-        serverIcon: "🅱️",
-        serverId: "server-1" as ServerId,
-        canManage: true,
-        maxStickers: 5,
+        icon: "🚀",
         stickers: [
-            { id: "bloop-1", name: "Bloop Wave", url: "https://cdn.7tv.app/emote/60ae958e229664e8667aea38/4x.webp", packId: "bloop-community" },
-            { id: "bloop-2", name: "Bloop Love", url: "https://cdn.7tv.app/emote/60420e3f77137b000de9e669/4x.webp", packId: "bloop-community" },
-            { id: "bloop-3", name: "Bloop Pog", url: "https://cdn.7tv.app/emote/60ae4bb30e35477634988c02/4x.webp", packId: "bloop-community" },
-        ]
+            { id: "sticker-bloop-1", name: "Bloop Wave", url: "https://placehold.co/128x128/7C3AED/white/png?text=👋", packId: "pack-bloop-community" },
+            { id: "sticker-bloop-2", name: "Bloop Love", url: "https://placehold.co/128x128/EC4899/white/png?text=❤️", packId: "pack-bloop-community" },
+            { id: "sticker-bloop-3", name: "Bloop Pog", url: "https://placehold.co/128x128/F59E0B/white/png?text=😮", packId: "pack-bloop-community" },
+            { id: "sticker-bloop-4", name: "Bloop Happy", url: "https://placehold.co/128x128/10B981/white/png?text=😊", packId: "pack-bloop-community" },
+            { id: "sticker-bloop-5", name: "Bloop Sad", url: "https://placehold.co/128x128/3B82F6/white/png?text=😢", packId: "pack-bloop-community" },
+        ],
     },
     {
-        id: "gaming-squad",
+        id: "pack-gaming-squad",
         name: "Gaming Squad",
         icon: "🎮",
-        serverName: "Gaming Squad",
-        serverIcon: "🎮",
-        serverId: "server-2" as ServerId,
-        canManage: false,
-        maxStickers: 5,
         stickers: [
-            { id: "game-1", name: "GG", url: "https://cdn.7tv.app/emote/60ae8d9ff39a7552b658b60d/4x.webp", packId: "gaming-squad" },
-            { id: "game-2", name: "EZ", url: "https://cdn.7tv.app/emote/60ae7316f39a7552b658b0fa/4x.webp", packId: "gaming-squad" },
-            { id: "game-3", name: "Rage", url: "https://cdn.7tv.app/emote/603caeaf61f5049c370015d9/4x.webp", packId: "gaming-squad" },
-            { id: "game-4", name: "Pepega", url: "https://cdn.7tv.app/emote/60ae65c4f39a7552b658b403/4x.webp", packId: "gaming-squad" },
-            { id: "game-5", name: "Catjam", url: "https://cdn.7tv.app/emote/60b0f1c2b254a5e16b949f2c/4x.webp", packId: "gaming-squad" },
-        ]
+            { id: "sticker-game-1", name: "GG", url: "https://placehold.co/128x128/22C55E/white/png?text=GG", packId: "pack-gaming-squad" },
+            { id: "sticker-game-2", name: "EZ", url: "https://placehold.co/128x128/EF4444/white/png?text=EZ", packId: "pack-gaming-squad" },
+            { id: "sticker-game-3", name: "Rage", url: "https://placehold.co/128x128/DC2626/white/png?text=😤", packId: "pack-gaming-squad" },
+            { id: "sticker-game-4", name: "Pepega", url: "https://placehold.co/128x128/8B5CF6/white/png?text=🤪", packId: "pack-gaming-squad" },
+            { id: "sticker-game-5", name: "Catjam", url: "https://placehold.co/128x128/F97316/white/png?text=🐱", packId: "pack-gaming-squad" },
+            { id: "sticker-game-6", name: "Victory", url: "https://placehold.co/128x128/FBBF24/white/png?text=🏆", packId: "pack-gaming-squad" },
+        ],
     },
     {
-        id: "anime-club",
+        id: "pack-anime-club",
         name: "Anime Club",
         icon: "✨",
-        serverName: "Anime Club",
-        serverIcon: "✨",
-        serverId: "server-3" as ServerId,
-        canManage: true,
-        maxStickers: 5,
         stickers: [
-            { id: "anime-1", name: "Waku", url: "https://cdn.7tv.app/emote/60ae5a30f39a7552b658b1e6/4x.webp", packId: "anime-club" },
-            { id: "anime-2", name: "Anya", url: "https://cdn.7tv.app/emote/62a8c8dc09a4a34c4c9e1b5c/4x.webp", packId: "anime-club" },
-        ]
-    }
+            { id: "sticker-anime-1", name: "Waku", url: "https://placehold.co/128x128/FF6B9D/white/png?text=✨", packId: "pack-anime-club" },
+            { id: "sticker-anime-2", name: "Anya", url: "https://placehold.co/128x128/FF9FF3/white/png?text=🥜", packId: "pack-anime-club" },
+            { id: "sticker-anime-3", name: "Kawaii", url: "https://placehold.co/128x128/FFC0CB/white/png?text=💕", packId: "pack-anime-club" },
+            { id: "sticker-anime-4", name: "Nani", url: "https://placehold.co/128x128/E11D48/white/png?text=⁉️", packId: "pack-anime-club" },
+            { id: "sticker-anime-5", name: "UwU", url: "https://placehold.co/128x128/A855F7/white/png?text=UwU", packId: "pack-anime-club" },
+        ],
+    },
+    {
+        id: "pack-expressions",
+        name: "Expressions",
+        icon: "😊",
+        stickers: [
+            { id: "sticker-expr-1", name: "Thinking", url: "https://placehold.co/128x128/6366F1/white/png?text=🤔", packId: "pack-expressions" },
+            { id: "sticker-expr-2", name: "Laugh", url: "https://placehold.co/128x128/FBBF24/white/png?text=😂", packId: "pack-expressions" },
+            { id: "sticker-expr-3", name: "Fire", url: "https://placehold.co/128x128/EF4444/white/png?text=🔥", packId: "pack-expressions" },
+            { id: "sticker-expr-4", name: "Clap", url: "https://placehold.co/128x128/10B981/white/png?text=👏", packId: "pack-expressions" },
+            { id: "sticker-expr-5", name: "Heart Eyes", url: "https://placehold.co/128x128/EC4899/white/png?text=😍", packId: "pack-expressions" },
+            { id: "sticker-expr-6", name: "Thumbs Up", url: "https://placehold.co/128x128/3B82F6/white/png?text=👍", packId: "pack-expressions" },
+        ],
+    },
 ];
 
-export const RECENT_STICKERS_KEY = "bloop-recent-stickers";
+// === SERVER STICKER PACKS (for server-specific stickers UI) ===
+
+export const MOCK_SERVER_PACKS: ServerStickerPack[] = MOCK_STICKER_PACKS.map(pack => ({
+    ...pack,
+    serverName: "Bloop Community",
+    serverIcon: "🚀",
+    canManage: true,
+    maxStickers: 50,
+}));
+
+// === CONSTANTS ===
+
+/** LocalStorage key for recently used stickers */
+export const RECENT_STICKERS_KEY = 'bloop:recent-stickers';
+
+// === HELPER FUNCTIONS ===
+
+/**
+ * Get all sticker packs
+ */
+export function getAllStickerPacks(): StickerPack[] {
+    return MOCK_STICKER_PACKS;
+}
+
+/**
+ * Get all server sticker packs (with extended info)
+ */
+export function getAllServerStickerPacks(): ServerStickerPack[] {
+    return MOCK_SERVER_PACKS;
+}
+
+/**
+ * Get a sticker pack by ID
+ */
+export function getStickerPackById(packId: string): StickerPack | undefined {
+    return MOCK_STICKER_PACKS.find(p => p.id === packId);
+}
+
+/**
+ * Search stickers by name
+ */
+export function searchStickers(query: string): Sticker[] {
+    const lowerQuery = query.toLowerCase();
+    return MOCK_STICKER_PACKS.flatMap(pack =>
+        pack.stickers.filter(s => s.name.toLowerCase().includes(lowerQuery))
+    );
+}

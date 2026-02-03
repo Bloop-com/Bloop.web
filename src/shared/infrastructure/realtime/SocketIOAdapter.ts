@@ -1,6 +1,8 @@
 /**
  * Socket.IO Adapter
  * 
+ * PHASE 8: HARD STOP - Socket connection is BLOCKED in mock mode.
+ * 
  * Concrete implementation of IRealTimeService using Socket.IO client.
  * This is the "Infrastructure Layer" - it knows about the specific
  * technology, but the rest of the app doesn't.
@@ -24,6 +26,10 @@ interface SocketIOAdapterOptions {
 }
 
 export class SocketIOAdapter implements IRealTimeService {
+    // ==========================================
+    // 🚨 LAZY SOCKET - MUST be null until connect()
+    // NEVER initialize inline!
+    // ==========================================
     private socket: Socket | null = null;
     private connectionInfo: ConnectionInfo = { state: 'disconnected' };
     private connectionListeners: Set<(info: ConnectionInfo) => void> = new Set();
@@ -36,76 +42,106 @@ export class SocketIOAdapter implements IRealTimeService {
             reconnectionDelay: 1000,
             ...options,
         };
+
+        // 🚨 DO NOT call io() here - constructor must be side-effect free
     }
 
     // === Connection Lifecycle ===
 
     async connect(token?: string): Promise<void> {
+        // ==========================================
+        // 🚨 HARD STOP: Mock mode blocks ALL connections
+        // This MUST be the FIRST check in connect()
+        // ==========================================
+        if (process.env.NEXT_PUBLIC_USE_MOCK_SOCKET === 'true') {
+            console.log('[SocketIOAdapter] 🛑 Mock Mode: Connection blocked.');
+            return Promise.resolve();
+        }
+
+        // If already connected, return early
+        if (this.socket?.connected) {
+            console.log('[SocketIOAdapter] Already connected');
+            return Promise.resolve();
+        }
+
         return new Promise((resolve, reject) => {
             this.updateConnectionState('connecting');
 
-            this.socket = io(this.options.url, {
-                path: this.options.path,
-                autoConnect: false,
-                reconnectionAttempts: this.options.reconnectionAttempts,
-                reconnectionDelay: this.options.reconnectionDelay,
-                auth: token ? { token } : undefined,
-                transports: ['websocket', 'polling'],
-            });
+            // Lazy socket creation - ONLY happens here
+            if (!this.socket) {
+                console.log('[SocketIOAdapter] 🔌 Creating socket connection to:', this.options.url);
+                this.socket = io(this.options.url, {
+                    path: this.options.path,
+                    autoConnect: false,
+                    reconnectionAttempts: this.options.reconnectionAttempts,
+                    reconnectionDelay: this.options.reconnectionDelay,
+                    auth: token ? { token } : undefined,
+                    transports: ['websocket', 'polling'],
+                });
 
-            // Connection event handlers
-            this.socket.on('connect', () => {
-                this.updateConnectionState('connected');
-                resolve();
-            });
-
-            this.socket.on('disconnect', (reason) => {
-                if (reason === 'io server disconnect') {
-                    // Server-initiated disconnect, don't reconnect
-                    this.updateConnectionState('disconnected');
-                } else {
-                    // Client-side disconnect or network issue
-                    this.updateConnectionState('reconnecting');
-                }
-            });
-
-            this.socket.on('connect_error', (error) => {
-                this.updateConnectionState('error', error);
-                if (!this.socket?.active) {
-                    reject(error);
-                }
-            });
-
-            this.socket.io.on('reconnect', () => {
-                this.updateConnectionState('connected');
-            });
-
-            this.socket.io.on('reconnect_attempt', (attemptNumber) => {
-                this.connectionInfo = {
-                    ...this.connectionInfo,
-                    state: 'reconnecting',
-                    reconnectAttempts: attemptNumber,
-                };
-                this.notifyConnectionListeners();
-            });
-
-            this.socket.io.on('reconnect_failed', () => {
-                this.updateConnectionState('error', new Error('Reconnection failed'));
-            });
-
-            // Ping for latency tracking
-            this.socket.on('pong', (latency: number) => {
-                this.connectionInfo = { ...this.connectionInfo, latency };
-                this.notifyConnectionListeners();
-            });
+                this.setupEventHandlers(resolve, reject);
+            }
 
             // Initiate connection
             this.socket.connect();
         });
     }
 
+    private setupEventHandlers(resolve: () => void, reject: (error: Error) => void): void {
+        if (!this.socket) return;
+
+        this.socket.on('connect', () => {
+            console.log('[SocketIOAdapter] ✅ Connected');
+            this.updateConnectionState('connected');
+            resolve();
+        });
+
+        this.socket.on('disconnect', (reason) => {
+            console.log('[SocketIOAdapter] ❌ Disconnected:', reason);
+            if (reason === 'io server disconnect') {
+                this.updateConnectionState('disconnected');
+            } else {
+                this.updateConnectionState('reconnecting');
+            }
+        });
+
+        this.socket.on('connect_error', (error) => {
+            console.error('[SocketIOAdapter] Connection error:', error.message);
+            this.updateConnectionState('error', error);
+            if (!this.socket?.active) {
+                reject(error);
+            }
+        });
+
+        this.socket.io.on('reconnect', () => {
+            console.log('[SocketIOAdapter] 🔄 Reconnected');
+            this.updateConnectionState('connected');
+        });
+
+        this.socket.io.on('reconnect_attempt', (attemptNumber) => {
+            console.log('[SocketIOAdapter] 🔄 Reconnect attempt:', attemptNumber);
+            this.connectionInfo = {
+                ...this.connectionInfo,
+                state: 'reconnecting',
+                reconnectAttempts: attemptNumber,
+            };
+            this.notifyConnectionListeners();
+        });
+
+        this.socket.io.on('reconnect_failed', () => {
+            console.error('[SocketIOAdapter] ❌ Reconnection failed');
+            this.updateConnectionState('error', new Error('Reconnection failed'));
+        });
+
+        this.socket.on('pong', (latency: number) => {
+            this.connectionInfo = { ...this.connectionInfo, latency };
+            this.notifyConnectionListeners();
+        });
+    }
+
     disconnect(): void {
         if (this.socket) {
+            console.log('[SocketIOAdapter] Disconnecting...');
             this.socket.disconnect();
             this.socket = null;
             this.updateConnectionState('disconnected');
@@ -123,11 +159,10 @@ export class SocketIOAdapter implements IRealTimeService {
         callback: (data: RealTimeEventMap[K]) => void
     ): Unsubscribe {
         if (!this.socket) {
-            console.warn(`[SocketIOAdapter] Cannot subscribe to '${event}': not connected`);
+            // Silent return in mock mode - don't spam console
             return () => { };
         }
 
-        // Socket.IO uses string event names
         const eventName = event as string;
         this.socket.on(eventName, callback);
 
@@ -138,7 +173,6 @@ export class SocketIOAdapter implements IRealTimeService {
 
     onConnectionChange(callback: (info: ConnectionInfo) => void): Unsubscribe {
         this.connectionListeners.add(callback);
-        // Immediately call with current state
         callback(this.connectionInfo);
 
         return () => {
@@ -153,7 +187,7 @@ export class SocketIOAdapter implements IRealTimeService {
         data: RealTimeEventMap[K]
     ): void {
         if (!this.socket?.connected) {
-            console.warn(`[SocketIOAdapter] Cannot emit '${event}': not connected`);
+            // Silent return - don't spam console in mock mode
             return;
         }
 
@@ -163,6 +197,11 @@ export class SocketIOAdapter implements IRealTimeService {
     // === Channel Management ===
 
     async joinChannel(channelId: string): Promise<void> {
+        // Mock mode: silent success
+        if (process.env.NEXT_PUBLIC_USE_MOCK_SOCKET === 'true') {
+            return Promise.resolve();
+        }
+
         return new Promise((resolve, reject) => {
             if (!this.socket?.connected) {
                 reject(new Error('Not connected'));
@@ -180,6 +219,11 @@ export class SocketIOAdapter implements IRealTimeService {
     }
 
     leaveChannel(channelId: string): void {
+        // Mock mode: silent return
+        if (process.env.NEXT_PUBLIC_USE_MOCK_SOCKET === 'true') {
+            return;
+        }
+
         if (this.socket?.connected) {
             this.socket.emit('channel:leave', { channelId });
         }

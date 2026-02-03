@@ -13,10 +13,14 @@ import { z } from 'zod';
 
 // === VALIDATION SCHEMA ===
 
+const messageTypeSchema = z.enum(['text', 'gif', 'sticker', 'image', 'file']).default('text');
+
 const sendMessageSchema = z.object({
     channelId: z.string().min(1, 'Channel ID is required'),
-    content: z.string().min(1, 'Message cannot be empty').max(4000, 'Message too long'),
+    content: z.string().max(4000, 'Message too long'),
     replyToId: z.string().optional(),
+    type: messageTypeSchema.optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(), // For GIF, Sticker, File metadata
 });
 
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
@@ -28,6 +32,16 @@ export interface SendMessageResult {
     messageId?: string;
     error?: string;
     timestamp?: string;
+}
+
+// === HELPER: Generate Unique ID ===
+
+function generateServerMessageId(): string {
+    // Server-side unique ID generation
+    // In production, this would come from the database
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 11);
+    return `msg-${timestamp}-${random}`;
 }
 
 // === SERVER ACTION ===
@@ -50,27 +64,39 @@ export async function sendMessageAction(
         };
     }
 
-    const { channelId, content, replyToId } = validation.data;
+    const { channelId, content, replyToId, type = 'text', metadata } = validation.data;
+
+    // For text messages, content is required
+    // For media messages (gif, sticker, image, file), content can be empty
+    if (type === 'text' && !content.trim()) {
+        return {
+            success: false,
+            error: 'Message cannot be empty',
+        };
+    }
 
     try {
         // === MOCK IMPLEMENTATION ===
-        // Simulate network latency (1 second delay)
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        // Simulate network latency (500ms-1s delay)
+        const delay = 500 + Math.random() * 500;
+        await new Promise((resolve) => setTimeout(resolve, delay));
 
-        // Simulate occasional failures (5% chance)
-        if (Math.random() < 0.05) {
+        // Simulate occasional failures (3% chance)
+        if (Math.random() < 0.03) {
             throw new Error('Network error: Failed to deliver message');
         }
 
-        // Generate mock message ID
-        const messageId = `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        // Generate guaranteed unique message ID
+        const messageId = generateServerMessageId();
         const timestamp = new Date().toISOString();
 
         console.log('[sendMessageAction] Message sent:', {
             messageId,
             channelId,
+            type,
             content: content.substring(0, 50) + (content.length > 50 ? '...' : ''),
             replyToId,
+            hasMetadata: !!metadata,
         });
 
         return {
@@ -86,7 +112,7 @@ export async function sendMessageAction(
         //     'Content-Type': 'application/json',
         //     'Authorization': `Bearer ${await getAuthToken()}`,
         //   },
-        //   body: JSON.stringify({ content, replyToId }),
+        //   body: JSON.stringify({ content, replyToId, type, metadata }),
         // });
         //
         // if (!response.ok) {

@@ -1,12 +1,15 @@
 /**
  * ChatArea - Main chat area component
  * 
- * PHASE 3: Now with React 19 Optimistic UI for instant message sending.
+ * PHASE 7: Client-side UUID generation for guaranteed unique keys.
  * 
  * Features:
  * - VirtualizedMessageList for performance
- * - Real-time WebSocket sync
- * - Optimistic message sending (WhatsApp/Discord feel)
+ * - Real-time WebSocket sync (mock mode)
+ * - Optimistic message sending with CLIENT-GENERATED IDs
+ * - Edit, Delete, Reactions - all instant
+ * - GIF & Sticker support
+ * - File attachments
  * - Typing indicators
  * 
  * Design: Material Design 3 Expressive with motion tokens
@@ -32,7 +35,7 @@ import {
 // Identity module
 import { useCurrentUser, useIdentityActions } from "@/modules/identity";
 
-// Optimistic messages
+// Optimistic messages - React 19 pattern with full CRUD
 import { useOptimisticMessages } from "../../application/hooks/useOptimisticMessages";
 
 // Import from chat-area sub-components
@@ -45,6 +48,20 @@ import {
 
 // Re-export types
 export type { ChatAreaProps };
+
+// ==========================================
+// 🚨 CLIENT-SIDE UUID GENERATOR
+// This MUST be called in the client component BEFORE
+// any server action to ensure React key uniqueness
+// ==========================================
+function generateClientId(): string {
+    // Use crypto.randomUUID if available (all modern browsers)
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return `client-${crypto.randomUUID()}`;
+    }
+    // Fallback for older environments
+    return `client-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+}
 
 export function ChatArea({
     channel,
@@ -105,8 +122,15 @@ export function ChatArea({
     // Typing users management
     const { typingUserNames, addTypingUser, removeTypingUser } = useTypingUsers();
 
-    // Optimistic messages - React 19 pattern
-    const { optimisticMessages, sendMessage, isSending } = useOptimisticMessages({
+    // Optimistic messages - React 19 pattern with full CRUD
+    const {
+        optimisticMessages,
+        sendMessage,
+        editMessage,
+        deleteMessage,
+        addReaction,
+        isSending,
+    } = useOptimisticMessages({
         channelId: channel.id,
         currentUserId: currentUser?.id || 'guest',
         currentUserName: effectiveUsername,
@@ -164,26 +188,123 @@ export function ChatArea({
         setIsAtBottom(atBottom);
     }, []);
 
-    // === OPTIMISTIC SEND HANDLER ===
+    // ==========================================
+    // 🚨 OPTIMISTIC SEND HANDLER WITH CLIENT-SIDE ID
+    // Generate UUID BEFORE calling sendMessage
+    // ==========================================
     const handleOptimisticSend = React.useCallback(async (replyTo?: { id: string; author: string; content: string } | null) => {
         if (!messageInput.trim()) return;
+
+        // 🚨 Generate client-side ID FIRST
+        const clientId = generateClientId();
 
         // Find the full message object if replying
         const replyMessage = replyTo ? messages.find(m => m.id === replyTo.id) : null;
 
-        // Send optimistically
-        await sendMessage(messageInput, replyMessage);
+        // Send optimistically with pre-generated ID
+        await sendMessage(messageInput, { replyTo: replyMessage, clientId });
 
         // Clear input immediately (optimistic UX)
         onMessageInputChange("");
         handleCancelReply();
     }, [messageInput, messages, sendMessage, onMessageInputChange, handleCancelReply]);
 
-    // Handle send with attachments
+    // ==========================================
+    // 🚨 GIF SEND HANDLER WITH CLIENT-SIDE ID
+    // ==========================================
+    const handleSendGif = React.useCallback((gif: { url: string; width: number; height: number; title?: string }, replyTo?: { id: string; author: string; content: string } | null) => {
+        const clientId = generateClientId();
+        const replyMessage = replyTo ? messages.find(m => m.id === replyTo.id) : null;
+
+        sendMessage("", {
+            type: 'gif',
+            clientId,
+            gif: {
+                url: gif.url,
+                width: gif.width,
+                height: gif.height,
+                title: gif.title,
+            },
+            replyTo: replyMessage,
+        });
+
+        // Also call parent handler if provided
+        onSendGif?.(gif, replyTo);
+        handleCancelReply();
+    }, [sendMessage, messages, onSendGif, handleCancelReply]);
+
+    // ==========================================
+    // 🚨 STICKER SEND HANDLER WITH CLIENT-SIDE ID
+    // ==========================================
+    const handleSendSticker = React.useCallback((sticker: { id: string; name: string; url: string; packId: string }, replyTo?: { id: string; author: string; content: string } | null) => {
+        const clientId = generateClientId();
+        const replyMessage = replyTo ? messages.find(m => m.id === replyTo.id) : null;
+
+        sendMessage("", {
+            type: 'sticker',
+            clientId,
+            sticker: {
+                id: sticker.id,
+                name: sticker.name,
+                url: sticker.url,
+                packId: sticker.packId,
+            },
+            replyTo: replyMessage,
+        });
+
+        // Also call parent handler if provided
+        onSendSticker?.(sticker, replyTo);
+        handleCancelReply();
+    }, [sendMessage, messages, onSendSticker, handleCancelReply]);
+
+    // ==========================================
+    // 🚨 FILE UPLOAD HANDLER WITH CLIENT-SIDE ID
+    // ==========================================
     const handleSendWithAttachments = React.useCallback((message: string, files: AttachedFile[], replyTo?: { id: string; author: string; content: string } | null) => {
+        const clientId = generateClientId();
+        const replyMessage = replyTo ? messages.find(m => m.id === replyTo.id) : null;
+
+        // Convert AttachedFiles to Attachments
+        const attachments = files.map((af, index) => ({
+            id: `${clientId}-attach-${index}`,
+            name: af.name,
+            url: af.preview || URL.createObjectURL(af.file),
+            type: af.type,
+            size: af.file.size,
+            mimeType: af.file.type,
+        }));
+
+        // Send with optimistic hook
+        sendMessage(message, {
+            type: 'file',
+            clientId,
+            attachments,
+            replyTo: replyMessage,
+        });
+
+        // Also call parent handler if provided
         onSendWithAttachments?.(message, files, replyTo);
         clearFiles();
-    }, [onSendWithAttachments, clearFiles]);
+        handleCancelReply();
+    }, [sendMessage, messages, onSendWithAttachments, clearFiles, handleCancelReply]);
+
+    // === OPTIMISTIC EDIT HANDLER ===
+    const handleOptimisticEdit = React.useCallback((messageId: string, newContent: string) => {
+        editMessage(messageId, newContent);
+        onEditMessage?.(messageId, newContent);
+    }, [editMessage, onEditMessage]);
+
+    // === OPTIMISTIC DELETE HANDLER ===
+    const handleOptimisticDelete = React.useCallback((messageId: string) => {
+        deleteMessage(messageId);
+        onDeleteMessage?.(messageId);
+    }, [deleteMessage, onDeleteMessage]);
+
+    // === OPTIMISTIC REACTION HANDLER ===
+    const handleOptimisticReaction = React.useCallback((messageId: string, emoji: string) => {
+        addReaction(messageId, emoji);
+        onReactMessage?.(messageId, emoji);
+    }, [addReaction, onReactMessage]);
 
     return (
         <div
@@ -213,9 +334,9 @@ export function ChatArea({
                     recentEmojis={recentEmojis}
                     highlightedMessageId={highlightedMessageId}
                     channelId={channel.id}
-                    onEdit={onEditMessage}
-                    onDelete={onDeleteMessage}
-                    onReact={onReactMessage}
+                    onEdit={handleOptimisticEdit}
+                    onDelete={handleOptimisticDelete}
+                    onReact={handleOptimisticReaction}
                     onReply={handleReply}
                     onReplyClick={handleReplyClick}
                     onScrollPositionChange={handleScrollPositionChange}
@@ -238,8 +359,8 @@ export function ChatArea({
                     value={messageInput}
                     onChange={onMessageInputChange}
                     onSend={handleOptimisticSend}
-                    onSendGif={onSendGif}
-                    onSendSticker={onSendSticker}
+                    onSendGif={handleSendGif}
+                    onSendSticker={handleSendSticker}
                     onSendWithAttachments={handleSendWithAttachments}
                     attachedFiles={attachedFiles}
                     onRemoveFile={removeFile}

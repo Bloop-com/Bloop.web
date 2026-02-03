@@ -86,8 +86,15 @@ export function RealTimeProvider({
     token,
     useMock,
 }: RealTimeProviderProps) {
+    // ==========================================
+    // 🚨 FORCE MOCK MODE - TEMPORARY FIX
+    // Until backend WebSocket server is ready, always use mock
+    // Remove this hardcode when backend is available
+    // ==========================================
+    const shouldForceMock = true; // TODO: Set to false when backend is ready
+
     // Determine if using mock mode
-    const isMockMode = useMock ?? process.env.NEXT_PUBLIC_USE_MOCK_SOCKET === 'true';
+    const isMockMode = shouldForceMock || useMock || process.env.NEXT_PUBLIC_USE_MOCK_SOCKET === 'true';
 
     // Create service instance (singleton per provider)
     const service = useMemo(() => {
@@ -96,12 +103,13 @@ export function RealTimeProvider({
             return new NullRealTimeService();
         }
 
-        // Use mock adapter in dev mode
+        // Use mock adapter in dev mode (or forced)
         if (isMockMode) {
-            console.log('[RealTimeProvider] Using MockRealTimeAdapter (dev mode)');
+            console.log('[RealTimeProvider] 🎭 Using MockRealTimeAdapter (mock mode forced)');
             return new MockRealTimeAdapter();
         }
 
+        console.log('[RealTimeProvider] 🔌 Connecting to production WebSocket:', url);
         return new SocketIOAdapter({ url, path });
     }, [url, path, isMockMode]);
 
