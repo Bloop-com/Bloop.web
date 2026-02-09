@@ -40,6 +40,8 @@ interface PlyrInstance {
     currentTime: number;
     duration: number;
     speed: number;
+    volume: number;      // 🚨 FIX TYPE-001: Added to remove `any` cast
+    muted: boolean;      // 🚨 FIX TYPE-001: Added to remove `any` cast
     source: PlyrSource;
     on: (event: string, callback: () => void) => void;
     destroy: () => void;
@@ -164,8 +166,8 @@ export const PlyrVideoPlayer = forwardRef<PlyrVideoPlayerRef, PlyrVideoPlayerPro
                     // Apply global settings on ready
                     if (globalSettings) {
                         player.speed = globalSettings.playbackRate;
-                        (player as any).volume = globalSettings.volume;
-                        (player as any).muted = globalSettings.muted;
+                        player.volume = globalSettings.volume;
+                        player.muted = globalSettings.muted;
                     }
                     onReady?.();
                 });
@@ -187,8 +189,8 @@ export const PlyrVideoPlayer = forwardRef<PlyrVideoPlayerRef, PlyrVideoPlayerPro
                 // Sync volume changes back to global settings
                 player.on('volumechange', () => {
                     if (updateSettings) {
-                        const volume = (player as any).volume;
-                        const isMuted = (player as any).muted;
+                        const volume = player.volume;
+                        const isMuted = player.muted;
                         if (volume !== globalSettings?.volume || isMuted !== globalSettings?.muted) {
                             updateSettings({ volume, muted: isMuted });
                         }

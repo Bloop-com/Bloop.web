@@ -14,9 +14,10 @@
 import * as React from "react";
 import { Input } from "@/components/ui";
 import { Icons } from "./material-icon";
+import { env } from "@/lib/env";
 
-// KLIPY API configuration
-const KLIPY_API_KEY = process.env.NEXT_PUBLIC_KLIPY_API_KEY || "DEMO_KEY";
+// KLIPY API configuration - uses validated environment
+const KLIPY_API_KEY = env.NEXT_PUBLIC_KLIPY_API_KEY;
 const KLIPY_BASE_URL = "https://api.klipy.com/api/v1";
 
 // KLIPY API response types

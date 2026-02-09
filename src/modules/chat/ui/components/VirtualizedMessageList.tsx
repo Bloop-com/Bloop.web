@@ -22,8 +22,10 @@ import {
     type ScrollSeekConfiguration,
 } from "react-virtuoso";
 import { AnimatePresence, motion } from "framer-motion";
+import { toast } from "sonner";
 import { MessageItem } from "./message-item";
 import { UnreadDivider } from "./UnreadDivider";
+import { WelcomeMessage } from "./WelcomeMessage";
 import type { Message, ChannelId } from "@/modules/chat/domain";
 import { m3Transitions } from "@/lib/motion";
 
@@ -58,6 +60,14 @@ interface VirtualizedMessageListProps {
     onLoadMore?: () => void;
     /** Whether more messages are being loaded */
     isLoadingMore?: boolean;
+    /** Channel name for welcome message */
+    channelName?: string;
+}
+
+// Handle type for imperative methods
+export interface VirtualizedMessageListHandle {
+    scrollToBottom: () => void;
+    scrollToMessage: (messageId: string) => void;
 }
 
 // === SCROLL SEEK CONFIGURATION ===
@@ -84,35 +94,50 @@ function ScrollSeekPlaceholder({ height }: { height: number }) {
     );
 }
 
+// 🚨 FIX TYPE-001: Interface for optimistic messages with clientId
+interface OptimisticMessageExtension {
+    clientId?: string;
+}
+
+// Type guard for optimistic messages
+function hasClientId(message: Message): message is Message & OptimisticMessageExtension {
+    return 'clientId' in message && typeof (message as OptimisticMessageExtension).clientId === 'string';
+}
+
 // ==========================================
 // 🚨 DEFENSIVE KEY GENERATOR
 // Ensures we NEVER have empty/null keys
+// Uses 'msg-' prefix to avoid collision with UI elements
+// CRITICAL: Fallback must be STABLE across renders!
 // ==========================================
 function getMessageKey(message: Message, index: number): string {
-    // Priority 1: Use message ID if valid
+    // Priority 1: Use message ID if valid (with prefix)
     if (message.id && typeof message.id === 'string' && message.id.trim() !== '') {
-        return message.id;
+        return `msg-${message.id}`;
     }
 
     // Priority 2: Use clientId if available (optimistic messages)
-    if ((message as any).clientId && typeof (message as any).clientId === 'string') {
-        return (message as any).clientId;
+    if (hasClientId(message) && message.clientId) {
+        return `opt-${message.clientId}`;
     }
 
-    // Priority 3: Fallback with index + timestamp
+    // Priority 3: STABLE fallback using message timestamp + index
+    // DO NOT use Date.now() or Math.random() as they cause unstable keys!
+    const timestamp = message.timestamp ? new Date(message.timestamp).getTime() : 0;
     console.warn(`[VirtualizedMessageList] Message at index ${index} has empty ID, using fallback key`);
-    return `fallback-${index}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    return `fallback-${index}-${timestamp}`;
 }
 
 // === COMPONENT ===
 
-export const VirtualizedMessageList = React.memo(function VirtualizedMessageList({
+const VirtualizedMessageListInner = function VirtualizedMessageListInner({
     messages,
     currentUsername,
     firstUnreadIndex,
     recentEmojis = ["👍", "❤️", "😂"],
     highlightedMessageId,
     channelId,
+    channelName,
     onEdit,
     onDelete,
     onReact,
@@ -121,7 +146,7 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
     onScrollPositionChange,
     onLoadMore,
     isLoadingMore,
-}: VirtualizedMessageListProps) {
+}: VirtualizedMessageListProps, ref: React.ForwardedRef<VirtualizedMessageListHandle>) {
     const virtuosoRef = React.useRef<VirtuosoHandle>(null);
     const [isAtBottom, setIsAtBottom] = React.useState(true);
 
@@ -138,8 +163,28 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
                 align: "center",
                 behavior: "smooth",
             });
+        } else {
+            // Message not found - show toast notification
+            toast.error("Bu mesaj çok eski veya yüklenemedi.", {
+                description: "Bağlam yüklemek için mesaj geçmişi mevcut değil.",
+                duration: 3000,
+            });
         }
     }, [messages]);
+
+    // Scroll to bottom (exposed for auto-scroll on input focus)
+    const scrollToBottom = React.useCallback(() => {
+        virtuosoRef.current?.scrollToIndex({
+            index: messages.length - 1,
+            behavior: "smooth",
+        });
+    }, [messages.length]);
+
+    // Expose scroll methods to parent via imperative handle
+    React.useImperativeHandle(ref, () => ({
+        scrollToBottom,
+        scrollToMessage,
+    }), [scrollToBottom, scrollToMessage]);
 
     // Scroll to highlighted message when it changes
     React.useEffect(() => {
@@ -194,14 +239,14 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
             const showDivider = firstUnreadIndex !== null && index === firstUnreadIndex;
             const isHighlighted = highlightedMessageId === message.id;
 
-            // 🚨 DEFENSIVE: Use getMessageKey for guaranteed unique key
-            const safeKey = getMessageKey(message, index);
+            // Generate unique ID for DOM element
+            const messageKey = getMessageKey(message, index);
 
             return (
-                <div key={safeKey} className="py-1">
+                <div className="py-1">
                     <UnreadDivider visible={showDivider} />
                     <MessageItem
-                        id={`message-${safeKey}`}
+                        id={`message-${message.id}`}
                         message={message}
                         isFirstInGroup={isFirstInGroup}
                         isOwnMessage={isOwnMessage}
@@ -234,25 +279,36 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
         ]
     );
 
-    // === HEADER (LOADING INDICATOR) ===
+    // === HEADER (WELCOME MESSAGE + LOADING INDICATOR) ===
 
     const Header = React.useMemo(() => {
-        if (!isLoadingMore) return null;
         return (
-            <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={m3Transitions.standard}
-                className="flex items-center justify-center py-4"
-            >
-                <div className="flex items-center gap-2 text-on-surface-variant text-sm">
-                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    <span>Daha fazla mesaj yükleniyor...</span>
-                </div>
-            </motion.div>
+            <div className="flex flex-col items-center">
+                {/* Welcome Message - always visible at top, centered */}
+                {channelName && (
+                    <div className="w-full px-4 pt-4 pb-6">
+                        <WelcomeMessage channelName={channelName} />
+                    </div>
+                )}
+
+                {/* Loading indicator - only when loading more messages */}
+                {isLoadingMore && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={m3Transitions.standard}
+                        className="flex items-center justify-center py-4"
+                    >
+                        <div className="flex items-center gap-2 text-on-surface-variant text-sm">
+                            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                            <span>Daha fazla mesaj yükleniyor...</span>
+                        </div>
+                    </motion.div>
+                )}
+            </div>
         );
-    }, [isLoadingMore]);
+    }, [isLoadingMore, channelName]);
 
     // === FOOTER (SCROLL TO BOTTOM BUTTON) ===
 
@@ -260,6 +316,7 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
         if (isAtBottom) return null;
         return (
             <motion.div
+                key="scroll-to-bottom-button"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
@@ -309,6 +366,7 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
     return (
         <AnimatePresence>
             <Virtuoso
+                key="virtualized-message-list"
                 ref={virtuosoRef}
                 data={messages}
                 itemContent={itemContent}
@@ -349,10 +407,15 @@ export const VirtualizedMessageList = React.memo(function VirtualizedMessageList
             />
 
             {/* Floating scroll-to-bottom button */}
-            <AnimatePresence>{Footer}</AnimatePresence>
+            <AnimatePresence key="footer-presence">{Footer}</AnimatePresence>
         </AnimatePresence>
     );
-});
+}
+
+// Wrap with forwardRef then memo for optimal performance
+export const VirtualizedMessageList = React.memo(
+    React.forwardRef<VirtualizedMessageListHandle, VirtualizedMessageListProps>(VirtualizedMessageListInner)
+);
 
 // === EXPORTS ===
 

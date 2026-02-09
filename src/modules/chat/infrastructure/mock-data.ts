@@ -104,6 +104,11 @@ export const mockMessages: Message[] = [
         author: { name: "stheneboina", avatar: "S", isOnline: true },
         content: "Aslında haklısın, 4090 hala canavar. Ama ray tracing performansı...",
         timestamp: "Bugün 14:42",
+        replyTo: {
+            id: "msg-seed-1",
+            author: "stheneboina",
+            content: "Yeni RTX 5090 duyuruldu! Fiyatlar uçmuş ama performans inanılmaz görünüyor 🚀",
+        },
     },
     {
         id: "msg-seed-6",

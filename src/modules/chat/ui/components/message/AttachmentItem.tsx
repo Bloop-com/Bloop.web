@@ -92,8 +92,29 @@ export function AttachmentItem({ attachment, index }: AttachmentItemProps) {
         }
     };
 
+    // 🚨 FIX: Check if attachment is an image (handles both type field and mimeType)
+    const isImageType = attachment.type === 'image' || attachment.mimeType?.startsWith('image/');
+
+    // 🚨 FIX: Generate URL from file FIRST (original blob URL may be revoked after send)
+    const imageUrl = React.useMemo(() => {
+        // Priority 1: Create fresh URL from File object (guaranteed to work)
+        if (attachment.file) {
+            return URL.createObjectURL(attachment.file);
+        }
+        // Priority 2: Use http URLs (external images, mock data)
+        if (attachment.url?.startsWith('http')) {
+            return attachment.url;
+        }
+        // Priority 3: Use blob URL (may be revoked, but try anyway)
+        if (attachment.url?.startsWith('blob:')) {
+            return attachment.url;
+        }
+        // Fallback
+        return attachment.url || '';
+    }, [attachment.url, attachment.file]);
+
     // Image preview
-    if (attachment.type === 'image') {
+    if (isImageType) {
         return (
             <motion.div
                 initial={{ opacity: 0, scale: 0.92, y: 8 }}
@@ -110,7 +131,7 @@ export function AttachmentItem({ attachment, index }: AttachmentItemProps) {
                     }}
                 >
                     <img
-                        src={attachment.url}
+                        src={imageUrl}
                         alt={attachment.altText || attachment.name}
                         className="max-h-80 w-auto object-contain"
                         loading="lazy"

@@ -36,10 +36,12 @@ export function useDragDrop() {
         });
     }, []);
 
-    const clearFiles = React.useCallback(() => {
-        attachedFiles.forEach(file => {
-            if (file.preview) URL.revokeObjectURL(file.preview);
-        });
+    const clearFiles = React.useCallback((skipRevoke = false) => {
+        if (!skipRevoke) {
+            attachedFiles.forEach(file => {
+                if (file.preview) URL.revokeObjectURL(file.preview);
+            });
+        }
         setAttachedFiles([]);
     }, [attachedFiles]);
 

@@ -205,17 +205,29 @@ export function useOptimisticMessages({
                 setPendingMessages(prev => prev.filter(m => m.clientId !== messageId));
 
                 // Add confirmed message to cache with server ID
-                // Keep clientId for deduplication
-                updateMessages((old) => [
-                    ...old,
-                    {
+                // Check if clientId already exists (avoid duplicates)
+                updateMessages((old) => {
+                    const existingIndex = old.findIndex(m =>
+                        (m as OptimisticMessage).clientId === messageId || m.id === messageId
+                    );
+
+                    const confirmedMessage = {
                         ...optimisticMessage,
                         id: result.messageId!, // Use server-assigned ID
                         clientId: messageId, // Keep for dedup
                         isPending: false,
                         isFailed: false,
-                    } as Message,
-                ]);
+                    } as Message;
+
+                    if (existingIndex >= 0) {
+                        // Update existing message (already in cache)
+                        const updated = [...old];
+                        updated[existingIndex] = confirmedMessage;
+                        return updated;
+                    }
+                    // Add new message
+                    return [...old, confirmedMessage];
+                });
             } else {
                 // Failure: Mark as failed, show toast
                 setPendingMessages(prev =>

@@ -6,6 +6,9 @@ import { RealTimeProvider } from "@/shared/infrastructure/realtime";
 import { VideoPlayerProvider } from "@/modules/chat/ui/components/VideoPlayerProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { DataPurger } from "@/components/dev/DataPurger";
+import { QueryProvider } from "@/core/query";
+import { RepositoryProviderWrapper } from "@/core/di/RepositoryProviderWrapper";
+import { ModalContainer } from "@/components/modals";
 import "./globals.css";
 
 /**
@@ -46,8 +49,9 @@ export const viewport: Viewport = {
  * 
  * Contains ONLY:
  * - HTML/Body with fonts
- * - Global providers (Theme, Query, RealTime, Channel, VideoPlayer)
+ * - Global providers (Theme, Query, Repository, RealTime, Channel, VideoPlayer)
  * - Toaster for notifications
+ * - Global modals
  * 
  * UI markup is delegated to nested layouts:
  * - (main)/layout.tsx → Server Rail
@@ -61,6 +65,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* 🎨 Material Symbols - Rounded variant for M3 Expressive */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+        />
         {/* Prevent FOUC (Flash of Unstyled Content) */}
         <script
           dangerouslySetInnerHTML={{
@@ -85,18 +94,22 @@ export default function RootLayout({
         />
       </head>
       <body className={plusJakartaSans.variable}>
-        {/* ☢️ PHASE 8: Data Purger - Remove after zombie data is fixed */}
         <DataPurger />
         <ThemeProvider>
-          <ChatQueryProvider>
-            <RealTimeProvider autoConnect>
-              <ChannelProvider>
-                <VideoPlayerProvider>
-                  {children}
-                </VideoPlayerProvider>
-              </ChannelProvider>
-            </RealTimeProvider>
-          </ChatQueryProvider>
+          <QueryProvider>
+            <RepositoryProviderWrapper>
+              <ChatQueryProvider>
+                <RealTimeProvider autoConnect>
+                  <ChannelProvider>
+                    <VideoPlayerProvider>
+                      {children}
+                    </VideoPlayerProvider>
+                  </ChannelProvider>
+                </RealTimeProvider>
+              </ChatQueryProvider>
+              <ModalContainer />
+            </RepositoryProviderWrapper>
+          </QueryProvider>
         </ThemeProvider>
         <Toaster />
       </body>

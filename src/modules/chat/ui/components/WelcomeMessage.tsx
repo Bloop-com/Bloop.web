@@ -14,7 +14,7 @@ interface WelcomeMessageProps {
 
 export function WelcomeMessage({ channelName }: WelcomeMessageProps) {
     return (
-        <div className="px-4 pb-6 mb-4 border-b border-outline-variant/30">
+        <div className="flex flex-col items-center text-center px-4 pb-6 mb-4 border-b border-outline-variant/30">
             <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4">
                 <Icons.Hash size="xl" />
             </div>

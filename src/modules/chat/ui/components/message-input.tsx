@@ -50,6 +50,7 @@ export function MessageInput({
     isDragging = false,
     replyingTo,
     onCancelReply,
+    onInputFocus,
 }: MessageInputProps) {
     const { theme } = useTheme();
     const [isEmojiOpen, setIsEmojiOpen] = React.useState(false);
@@ -98,13 +99,6 @@ export function MessageInput({
     }, [localAttachedFiles]);
 
     // Handlers
-    const handleKeyDown = React.useCallback((e: React.KeyboardEvent) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            handleSend();
-        }
-    }, []);
-
     const handleSend = React.useCallback(() => {
         if (currentAttachments.length > 0) {
             onSendWithAttachments?.(value, currentAttachments, replyingTo);
@@ -116,9 +110,25 @@ export function MessageInput({
             onCancelReply?.();
         } else if (value.trim()) {
             onSend?.(replyingTo);
+            onChange(""); // Clear input after sending
             onCancelReply?.();
         }
     }, [currentAttachments, value, replyingTo, localAttachedFiles, onSendWithAttachments, onChange, onCancelReply, onSend]);
+
+    // 🚨 FIX BUG-001: Ref pattern to avoid stale closure
+    // The ref always holds the latest handleSend, while handleKeyDown stays stable
+    const handleSendRef = React.useRef(handleSend);
+    React.useEffect(() => {
+        handleSendRef.current = handleSend;
+    });
+
+    // Stable keyboard handler - never recreated, always calls latest handleSend
+    const handleKeyDown = React.useCallback((e: React.KeyboardEvent) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSendRef.current(); // ✅ Always calls the latest version
+        }
+    }, []); // Empty deps is now SAFE because we use ref
 
     const handleEmojiSelect = React.useCallback((emojiData: { emoji: string }) => {
         const input = inputRef.current;
@@ -301,6 +311,7 @@ export function MessageInput({
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
                         onKeyDown={handleKeyDown}
+                        onFocus={onInputFocus}
                         placeholder={currentAttachments.length > 0 ? "Bir yorum ekle..." : `#${channelName} kanalına mesaj gönder`}
                         className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
                         style={{ color: "var(--md-sys-color-on-surface)" }}

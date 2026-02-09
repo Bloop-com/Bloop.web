@@ -183,9 +183,15 @@ export function ChatArea({
 
     // Track scroll position for virtualized list
     const [isAtBottom, setIsAtBottom] = React.useState(true);
+    const messageListRef = React.useRef<import('./VirtualizedMessageList').VirtualizedMessageListHandle>(null);
 
     const handleScrollPositionChange = React.useCallback((atBottom: boolean) => {
         setIsAtBottom(atBottom);
+    }, []);
+
+    // Auto-scroll to bottom when input is focused (Discord behavior)
+    const handleInputFocusScroll = React.useCallback(() => {
+        messageListRef.current?.scrollToBottom();
     }, []);
 
     // ==========================================
@@ -202,12 +208,9 @@ export function ChatArea({
         const replyMessage = replyTo ? messages.find(m => m.id === replyTo.id) : null;
 
         // Send optimistically with pre-generated ID
-        await sendMessage(messageInput, { replyTo: replyMessage, clientId });
-
-        // Clear input immediately (optimistic UX)
-        onMessageInputChange("");
-        handleCancelReply();
-    }, [messageInput, messages, sendMessage, onMessageInputChange, handleCancelReply]);
+        // Note: Input clearing is handled by MessageInput itself (sync, not after await)
+        sendMessage(messageInput, { replyTo: replyMessage, clientId });
+    }, [messageInput, messages, sendMessage]);
 
     // ==========================================
     // 🚨 GIF SEND HANDLER WITH CLIENT-SIDE ID
@@ -258,6 +261,19 @@ export function ChatArea({
     }, [sendMessage, messages, onSendSticker, handleCancelReply]);
 
     // ==========================================
+    // 🚨 PERF-001 FIX: Track Object URLs for cleanup
+    // ==========================================
+    const createdObjectUrlsRef = React.useRef<string[]>([]);
+
+    // Cleanup Object URLs on unmount
+    React.useEffect(() => {
+        return () => {
+            createdObjectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+            createdObjectUrlsRef.current = [];
+        };
+    }, []);
+
+    // ==========================================
     // 🚨 FILE UPLOAD HANDLER WITH CLIENT-SIDE ID
     // ==========================================
     const handleSendWithAttachments = React.useCallback((message: string, files: AttachedFile[], replyTo?: { id: string; author: string; content: string } | null) => {
@@ -265,14 +281,26 @@ export function ChatArea({
         const replyMessage = replyTo ? messages.find(m => m.id === replyTo.id) : null;
 
         // Convert AttachedFiles to Attachments
-        const attachments = files.map((af, index) => ({
-            id: `${clientId}-attach-${index}`,
-            name: af.name,
-            url: af.preview || URL.createObjectURL(af.file),
-            type: af.type,
-            size: af.file.size,
-            mimeType: af.file.type,
-        }));
+        // Prefer existing preview URLs (already tracked by useDragDrop)
+        const attachments = files.map((af, index) => {
+            let url = af.preview;
+            if (!url) {
+                // Only create new Object URL if no preview exists
+                url = URL.createObjectURL(af.file);
+                createdObjectUrlsRef.current.push(url); // Track for cleanup
+            }
+            return {
+                id: `${clientId}-attach-${index}`,
+                name: af.name,
+                url,
+                type: af.type,
+                size: af.file.size,
+                mimeType: af.file.type,
+                file: af.file, // Keep file reference for fallback URL generation
+                isSpoiler: af.isSpoiler, // Pass spoiler flag for blur effect
+                altText: af.altText, // Pass alt text for accessibility
+            };
+        });
 
         // Send with optimistic hook
         sendMessage(message, {
@@ -284,7 +312,7 @@ export function ChatArea({
 
         // Also call parent handler if provided
         onSendWithAttachments?.(message, files, replyTo);
-        clearFiles();
+        clearFiles(true); // Skip revoking URLs - they're needed for message display
         handleCancelReply();
     }, [sendMessage, messages, onSendWithAttachments, clearFiles, handleCancelReply]);
 
@@ -320,20 +348,17 @@ export function ChatArea({
                 <NewMessageIndicator count={unreadCount} onScrollToBottom={scrollToBottom} />
             )}
 
-            {/* Welcome Message - Shows at top */}
-            <div className="px-4 pt-4 shrink-0">
-                <WelcomeMessage channelName={channel.name} />
-            </div>
-
-            {/* Virtualized Message List */}
+            {/* Virtualized Message List with WelcomeMessage in Header */}
             <div className="flex-1 overflow-hidden">
                 <VirtualizedMessageList
+                    ref={messageListRef}
                     messages={displayMessages}
                     currentUsername={effectiveUsername}
                     firstUnreadIndex={firstUnreadIndex}
                     recentEmojis={recentEmojis}
                     highlightedMessageId={highlightedMessageId}
                     channelId={channel.id}
+                    channelName={channel.name}
                     onEdit={handleOptimisticEdit}
                     onDelete={handleOptimisticDelete}
                     onReact={handleOptimisticReaction}
@@ -343,8 +368,10 @@ export function ChatArea({
                 />
             </div>
 
-            {/* Typing Indicator - Above input, below messages */}
-            <TypingBubble typingUsers={typingUserNames} className="shrink-0" />
+            {/* Typing Indicator - Fixed height container to prevent layout shift */}
+            <div className="h-10 shrink-0 overflow-visible">
+                <TypingBubble typingUsers={typingUserNames} />
+            </div>
 
             {/* Message Input - Floating */}
             <div
@@ -367,6 +394,7 @@ export function ChatArea({
                     isDragging={isDragging}
                     replyingTo={replyingTo}
                     onCancelReply={handleCancelReply}
+                    onInputFocus={handleInputFocusScroll}
                 />
             </div>
         </div>

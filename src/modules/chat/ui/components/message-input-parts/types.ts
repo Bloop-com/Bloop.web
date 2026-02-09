@@ -46,4 +46,6 @@ export interface MessageInputProps {
     isDragging?: boolean;
     replyingTo?: ReplyTo | null;
     onCancelReply?: () => void;
+    /** Called when input is focused - for auto-scroll to bottom */
+    onInputFocus?: () => void;
 }

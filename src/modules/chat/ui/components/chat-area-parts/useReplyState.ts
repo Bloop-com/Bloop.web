@@ -36,14 +36,11 @@ export function useReplyState() {
     }, []);
 
     // Handle click on reply preview to scroll to original message
+    // Note: Scroll is handled by VirtualizedMessageList useEffect when highlightedMessageId changes
     const handleReplyClick = React.useCallback((messageId: string) => {
-        const messageElement = document.getElementById(`message-${messageId}`);
-        if (messageElement) {
-            messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setHighlightedMessageId(messageId);
-            // Clear highlight after animation
-            setTimeout(() => setHighlightedMessageId(null), 2000);
-        }
+        setHighlightedMessageId(messageId);
+        // Clear highlight after animation
+        setTimeout(() => setHighlightedMessageId(null), 2000);
     }, []);
 
     // Handle URL hash for message deep linking

@@ -20,6 +20,7 @@ import {
 import { ServerIcon } from "./server-icon";
 import { Icons } from "./material-icon";
 import type { Server } from "@/modules/chat/domain";
+import { useUIStore, MODAL_IDS } from "@/core/stores";
 
 // Import sub-components from renamed folder
 import {
@@ -137,7 +138,10 @@ export function ServerSidebar({
                 <TooltipProvider delayDuration={0}>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <button className="w-12 h-12 rounded-2xl bg-surface-container-high text-primary flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all duration-300">
+                            <button
+                                onClick={() => useUIStore.getState().openModal(MODAL_IDS.CREATE_SERVER)}
+                                className="w-12 h-12 rounded-2xl bg-surface-container-high text-primary flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                            >
                                 <Icons.Add size="md" />
                             </button>
                         </TooltipTrigger>
